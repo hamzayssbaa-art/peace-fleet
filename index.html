@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#5b3a22">
+<link rel="icon" href="data:,">
 <title>أسطول السلام</title>
 <meta name="claude:search" content="An interactive map of an imagined world called Peace Fleet: seven equal islands around an inner sea with a Mother Port in the centre, linked by a spider-web transport network of sea, land and air rings. You pinch or scroll to zoom down to each island's town and harbour, meet its host, read its architecture, craft, food, heritage ship and gift to a shared wooden ship, play a short original tune, build a shared wooden ship by solving friendly pirate puzzles that each need two countries, sail it around all seven islands, plan the fastest trip by priority, cut a line to watch trips reroute, and steer a ship through a storm with only a compass, stars and a sounding line. Warm wood, brass and dawn-sea colours, Arabic first with an English switch. A map explorer and world-building game, all four stages.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +41,7 @@ button{font:inherit;color:inherit}
 .legend::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:22px;border:1.5px solid var(--brass);
   background:rgba(251,243,226,.94);display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
-.chip[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.chip:not(.act-chip)[aria-pressed=false]{opacity:.55;text-decoration:line-through}
 .chip i{display:inline-block;width:22px;height:0;border-top:4px solid}
 .hint{position:absolute;top:10px;inset-inline:64px;margin:auto;max-width:330px;text-align:center;background:rgba(43,33,24,.82);
   color:#fbefd9;border-radius:12px;padding:8px 12px;font-size:14px;z-index:3;transition:opacity .4s}
@@ -123,7 +124,7 @@ button{font:inherit;color:inherit}
 .storm-grid div{background:#fff8ea;border:1px solid #d9c08a;border-radius:10px;padding:6px 8px;font-size:14px;line-height:1.4}
 .storm-grid b{display:block;font-size:12px;color:var(--ink2)}
 .storm-grid .big{font-size:20px;font-weight:700}
-.helm{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin-top:6px}
+.helm{direction:ltr;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin-top:6px}
 .helm button,.tools button{min-height:48px;border-radius:12px;border:1.5px solid var(--brass);background:#5b3a22;color:#fbefd9;font-size:16px;cursor:pointer}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .tools button{background:#fff8ea;color:var(--ink)}
@@ -1353,7 +1354,7 @@ var T = {
     hint:"المس جزيرة لتكبيرها، وقرّب أو بعّد بإصبعين.",
     heritage:"تراثها", sea:"إرثها في البحر والخشب", gift:"هديتها للسفينة", station:"المحطة",
     stationText:"محطة واحدة تجمع الميناء والقطار والمهبط.", routes:"خطوطها",
-    nextNote:"الورشة وداخل السفينة في المرحلة 4، وحساب الطرق والعاصفة في المرحلة 3.",
+    nextNote:"ورشة السفينة في الميناء الأم، والرحلات والعاصفة من الأزرار أسفل الخريطة.",
     architecture:"عمارتها", craft:"حرفتها", food:"طعامها", ship:"سفينتها التراثية", music:"موسيقاها", host:"المضيف",
     play:"▶ استمع إلى اللحن", stop:"■ أوقف اللحن", noSound:"الصوت غير متاح في هذا المتصفح",
     enterCity:"ادخل المدينة والميناء", openIsland:"افتح الجزيرة", fromIsland:"من {n}", workshop:"الورشة",
@@ -1412,7 +1413,7 @@ var T = {
     hint:"Tap an island to zoom in. Pinch with two fingers to zoom.",
     heritage:"Heritage", sea:"Legacy at sea and in wood", gift:"Gift to the ship", station:"Station",
     stationText:"One station joins the port, the railway and the airstrip.", routes:"Routes",
-    nextNote:"The workshop and the inside of the ship come in Stage 4; routes and the storm in Stage 3.",
+    nextNote:"The ship workshop is at the Mother Port; trips and the storm are in the buttons under the map.",
     architecture:"Architecture", craft:"Craft", food:"Food", ship:"Heritage ship", music:"Music", host:"Host",
     play:"▶ Play the tune", stop:"■ Stop the tune", noSound:"Sound isn't available in this browser",
     enterCity:"Enter the town and harbour", openIsland:"Open the island", fromIsland:"From {n}", workshop:"Workshop",
@@ -1610,7 +1611,7 @@ function draw(){
   }
   tokenLayer = el("g", {"class":"token-layer", "aria-hidden":"true"}, world);
   fogG = el("g", {"class":"fog off", "aria-hidden":"true"}, world);
-  el("rect", {x:-2500, y:-2500, width:6000, height:6000, fill:"#7d8f99", "fill-opacity":".94", mask:"url(#fogMask)"}, fogG);
+  el("rect", {x:-2500, y:-2500, width:6000, height:6000, fill:"#7d8f99", "fill-opacity":".985", mask:"url(#fogMask)"}, fogG);
   stormShip = el("g", {"class":"off", "aria-hidden":"true"}, world);
   el("circle", {r:16, fill:"#fbf3e2", "fill-opacity":".35"}, stormShip);
   var sb = el("g", {"class":"hull"}, stormShip);
