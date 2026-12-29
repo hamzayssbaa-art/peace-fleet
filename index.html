@@ -2245,14 +2245,13 @@ function renderShop(focusSel){
   }
   shop.innerHTML = html + "</div>";
   var fe = focusSel ? shop.querySelector(focusSel) : null; if (fe) fe.focus({preventScroll:true});
-  var sv2 = shopView.puzzle ? shop.querySelector(".puzzle") : shopView.solvedPart ? shop.querySelector(".log") : null;
-  if (sv2 && sv2.scrollIntoView && focusSel !== ".trytog" && !/talent/.test(focusSel || "")) sv2.scrollIntoView({block:"start"});
 }
 function openShop(){
   if (current) closeCard(); stopTune();
   shopView = {tab:"outside", puzzle:null, pick:[], msg:null, solvedPart:null};
   shop.hidden = false; renderShop(".close");
 }
+function scrollShopTo(sel){ var n = shop.querySelector(sel); if (n && n.scrollIntoView) n.scrollIntoView({block:"start"}); }
 function closeShop(){ shop.hidden = true; shop.innerHTML = ""; }
 function resetShop(){ fitted = {}; saveFitted(); welcomeLayer.textContent = ""; }
 function tryPair(){
@@ -2261,7 +2260,7 @@ function tryPair(){
   if (hits.length === 2) {
     fitted[pt.id] = true; saveFitted();
     shopView = {tab:"outside", puzzle:null, pick:[], msg:null, solvedPart:pt.id};
-    renderShop(fittedCount() === 7 ? ".sail7" : ".solvebtn");
+    renderShop(fittedCount() === 7 ? ".sail7" : ".solvebtn"); scrollShopTo(".log");
   } else {
     v.msg = hits.length === 1 ? t("half", {n:islandById(hits[0]).host.name[lang]}) : t("none2", {h:pt.hint[lang]});
     renderShop(".trytog");
@@ -2270,7 +2269,7 @@ function tryPair(){
 shop.addEventListener("click", function(e){
   if (e.target.closest(".close")) { closeShop(); return; }
   var tb = e.target.closest(".tabbtn"); if (tb) { shopView.tab = tb.getAttribute("data-tab"); shopView.solvedPart = null; renderShop('.tabbtn[data-tab="'+shopView.tab+'"]'); return; }
-  var sb = e.target.closest(".solvebtn"); if (sb) { shopView.puzzle = sb.getAttribute("data-part"); shopView.pick = []; shopView.msg = null; shopView.solvedPart = null; renderShop(".talent"); return; }
+  var sb = e.target.closest(".solvebtn"); if (sb) { shopView.puzzle = sb.getAttribute("data-part"); shopView.pick = []; shopView.msg = null; shopView.solvedPart = null; renderShop(".talent"); scrollShopTo(".puzzle"); return; }
   var tl = e.target.closest(".talent"); if (tl) {
     var id = tl.getAttribute("data-tal"), pk = shopView.pick, at2 = pk.indexOf(id);
     if (at2 >= 0) pk.splice(at2, 1); else { pk.push(id); if (pk.length > 2) pk.shift(); }
