@@ -2245,6 +2245,8 @@ function renderShop(focusSel){
   }
   shop.innerHTML = html + "</div>";
   var fe = focusSel ? shop.querySelector(focusSel) : null; if (fe) fe.focus({preventScroll:true});
+  var sv2 = shopView.puzzle ? shop.querySelector(".puzzle") : shopView.solvedPart ? shop.querySelector(".log") : null;
+  if (sv2 && sv2.scrollIntoView && focusSel !== ".trytog" && !/talent/.test(focusSel || "")) sv2.scrollIntoView({block:"start"});
 }
 function openShop(){
   if (current) closeCard(); stopTune();
