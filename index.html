@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b3a22">
+<title>أسطول السلام</title>
+<meta name="claude:search" content="An interactive map of an imagined world called Peace Fleet: seven equal islands around an inner sea with a Mother Port in the centre, linked by a spider-web transport network of sea, land and air rings. You pinch or scroll to zoom down to each island's town and harbour, meet its host, read its architecture, craft, food, heritage ship and gift to a shared wooden ship, play a short original tune, build a shared wooden ship by solving friendly pirate puzzles that each need two countries, sail it around all seven islands, plan the fastest trip by priority, cut a line to watch trips reroute, and steer a ship through a storm with only a compass, stars and a sounding line. Warm wood, brass and dawn-sea colours, Arabic first with an English switch. A map explorer and world-building game, all four stages.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wood:#5b3a22; --wood2:#7a4f2e; --brass:#c9a24a; --brass2:#e6c879;
+  --cloth:#fbf3e2; --ink:#2b2118; --ink2:#5e4a36; --sea:#3f8aa3;
+  --font:"Alegreya Sans","Noto Naskh Arabic","Amiri","Geeza Pro","Segoe UI",Tahoma,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#e9d7b5;color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.bar{position:fixed;inset:0 0 auto 0;height:56px;display:flex;align-items:center;gap:8px;padding:0 8px;
+  background:linear-gradient(180deg,var(--wood2),var(--wood));color:#fbefd9;border-bottom:3px solid var(--brass);z-index:5}
+.bar .title{flex:1;min-width:0;text-align:center;line-height:1.15}
+.bar h1{margin:0;font-size:19px;font-weight:700;letter-spacing:0}
+.bar p{margin:0;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--brass);background:rgba(255,255,255,.08);
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;cursor:pointer}
+.btn:focus-visible,.chip:focus-visible,.close:focus-visible,.route:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.btn svg{width:20px;height:20px}
+[dir=ltr] .flip{transform:scaleX(-1)}
+#lang{font-size:14px}
+#stage{position:fixed;inset:56px 0 0 0}
+#map{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:#3f8aa3}
+#map:active{cursor:grabbing}
+.zoom{position:absolute;top:10px;inset-inline-end:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
+.zoom .btn{background:rgba(91,58,34,.88);color:#fbefd9;font-size:22px;line-height:1;padding:0}
+#mini{position:absolute;bottom:66px;inset-inline-end:10px;width:108px;height:108px;border-radius:14px;border:2px solid var(--brass);
+  background:#2f6f86;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;z-index:2}
+#mini:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.legend{position:absolute;bottom:8px;inset-inline:8px;display:flex;gap:6px;overflow-x:auto;z-index:2;scrollbar-width:none}
+.legend::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:22px;border:1.5px solid var(--brass);
+  background:rgba(251,243,226,.94);display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.chip[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.chip i{display:inline-block;width:22px;height:0;border-top:4px solid}
+.hint{position:absolute;top:10px;inset-inline:64px;margin:auto;max-width:330px;text-align:center;background:rgba(43,33,24,.82);
+  color:#fbefd9;border-radius:12px;padding:8px 12px;font-size:14px;z-index:3;transition:opacity .4s}
+.hint.gone{opacity:0;pointer-events:none}
+#card{position:absolute;z-index:4;background:var(--cloth);border:2px solid var(--brass);box-shadow:0 -4px 18px rgba(0,0,0,.25);
+  inset-inline:0;bottom:0;max-height:54%;overflow:auto;border-radius:16px 16px 0 0;padding:12px 16px 16px;overscroll-behavior:contain}
+#card[hidden]{display:none}
+@media (min-width:700px){
+  #card{top:10px;bottom:10px;inset-inline-start:10px;inset-inline-end:auto;width:360px;max-height:none;border-radius:16px}
+}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.card-head h2{flex:1;margin:0;font-size:22px}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid var(--brass);flex:0 0 auto}
+.close{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--brass);background:#fff8ea;font-size:20px;cursor:pointer;flex:0 0 auto}
+#card dl{margin:0}
+#card dt{font-weight:700;color:var(--ink2);font-size:13px;margin-top:10px}
+#card dd{margin:2px 0 0;font-size:16px;line-height:1.55}
+#card .note{font-size:13px;color:var(--ink2);margin:12px 0 0;line-height:1.5}
+#card .msg{font-size:17px;line-height:1.6;margin:4px 0 0}
+.routes{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.route{width:100%;min-height:44px;text-align:start;border:1px solid #d9c08a;border-radius:10px;background:#fff8ea;padding:6px 10px;cursor:pointer;
+  display:flex;align-items:center;gap:8px;font-size:15px}
+.route i{display:inline-block;width:18px;height:0;border-top:4px solid;flex:0 0 auto}
+.route span.t{margin-inline-start:auto;color:var(--ink2);font-size:13px;white-space:nowrap}
+/* map styling */
+.island .shape{stroke-width:3;vector-effect:non-scaling-stroke}
+.island{cursor:pointer;outline:none}
+.island:focus-visible .shape,.island.sel .shape{stroke:#ffd76a;stroke-width:5}
+.hub{cursor:pointer;outline:none}
+.hub:focus-visible circle.isle,.hub.sel circle.isle{stroke:#ffd76a;stroke-width:5}
+.lbl{font-family:var(--font);font-weight:700;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#fbf3e2;stroke-width:6px;stroke-linejoin:round;fill:#2b2118;pointer-events:none}
+.lbl-s{font-size:11px;font-weight:600;stroke-width:3px}
+.lnk{fill:none;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linecap:round}
+.lnk.sea{stroke:#174d66;stroke-width:4;stroke-dasharray:14 9}
+.lnk.land-deck{stroke:#8b6a45;stroke-width:11;stroke-linecap:butt}
+.lnk.land{stroke:#3b2f24;stroke-width:3;stroke-dasharray:2 5;stroke-linecap:butt}
+.lnk.air{stroke:#6b4f9a;stroke-width:3;stroke-dasharray:7 6}
+.lnk.radial{stroke:#d9b24f;stroke-width:3.5}
+.lnk.hl{stroke:#ffcf40 !important;stroke-width:8 !important;stroke-dasharray:none !important}
+.hit{fill:none;stroke:transparent;stroke-width:22;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer;outline:none}
+.hit:focus-visible{stroke:rgba(255,215,106,.55)}
+.off{display:none}
+#world .detail{display:none}
+#world.near .detail{display:inline}
+#world.near .far-only{display:none}
+#world .closeonly{display:none}
+#world.close .closeonly{display:inline}
+.hostrow{display:flex;gap:10px;align-items:flex-start;background:#fff8ea;border:1px solid #d9c08a;border-radius:12px;padding:8px 10px;margin:4px 0 6px}
+.hostrow svg{width:44px;height:52px;flex:0 0 auto}
+.hostrow b{display:block;font-size:16px}
+.hostrow .role{font-size:13px;color:var(--ink2)}
+.hostrow q{display:block;font-size:15px;line-height:1.5;margin-top:4px;quotes:"«" "»" "\201C" "\201D"}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.act{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--brass);background:#5b3a22;color:#fbefd9;cursor:pointer;font-size:15px}
+.act.light{background:#fff8ea;color:var(--ink)}
+.act:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.host-hit{cursor:pointer;outline:none}
+.chip.act-chip{background:#5b3a22;color:#fbefd9;font-weight:700}
+.chip.act-chip[aria-pressed=true]{background:#8a2f22}
+.lnk.cut{stroke:#b3261e !important;stroke-dasharray:4 6 !important;opacity:.85}
+.lnk.land-deck.cut{stroke:#b3261e !important;opacity:.35}
+.trip{fill:none;stroke-width:5;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;opacity:.9;pointer-events:none}
+.trip.casing{stroke-width:9;opacity:.8;stroke-dasharray:none}
+.act.danger{background:#8a2f22}
+.trips{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.trips li{border:1px solid #d9c08a;border-radius:10px;background:#fff8ea;padding:6px 10px}
+.trips .tt{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px}
+.trips .tt span.t{margin-inline-start:auto;font-weight:400;color:var(--ink2);font-size:13px;white-space:nowrap}
+.trips .legs{font-size:13px;color:var(--ink2);line-height:1.5}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-top:6px}
+.form label{display:grid;gap:2px;font-size:13px;color:var(--ink2)}
+.form select{min-height:44px;font:inherit;font-size:16px;border:1.5px solid #d9c08a;border-radius:10px;background:#fff;color:var(--ink);padding:0 8px}
+.seg{display:flex;gap:6px;margin:6px 0}
+.seg button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--brass);background:#fff8ea;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:#5b3a22;color:#fbefd9}
+.inst{font-size:14px;line-height:1.6;margin:2px 0}
+.inst.off{text-decoration:line-through;color:#8a2f22}
+.storm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.storm-grid div{background:#fff8ea;border:1px solid #d9c08a;border-radius:10px;padding:6px 8px;font-size:14px;line-height:1.4}
+.storm-grid b{display:block;font-size:12px;color:var(--ink2)}
+.storm-grid .big{font-size:20px;font-weight:700}
+.helm{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin-top:6px}
+.helm button,.tools button{min-height:48px;border-radius:12px;border:1.5px solid var(--brass);background:#5b3a22;color:#fbefd9;font-size:16px;cursor:pointer}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.tools button{background:#fff8ea;color:var(--ink)}
+.helm button:focus-visible,.tools button:focus-visible,.seg button:focus-visible,.form select:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+#shop{position:absolute;inset:0;z-index:6;background:var(--cloth);overflow:auto;padding:12px 16px 24px;overscroll-behavior:contain}
+#shop[hidden]{display:none}
+#shop .wrap{max-width:720px;margin:0 auto}
+#shop h2{flex:1;margin:0;font-size:22px}
+.shipview{width:100%;max-width:520px;display:block;margin:4px auto;background:linear-gradient(#f6dcb0,#bfe0e0 62%,#5f9fb3 62%);border-radius:14px;border:2px solid var(--brass)}
+.ghost{opacity:.22}
+.prog{height:10px;border-radius:5px;background:#e3d2ae;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:#c9a24a}
+.parts{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.parts li{display:flex;align-items:center;gap:8px;border:1px solid #d9c08a;border-radius:10px;background:#fff8ea;padding:6px 10px;min-height:52px}
+.parts li .nm{flex:1;font-size:15px;line-height:1.4}
+.parts li .nm small{display:block;color:var(--ink2);font-size:13px}
+.parts li .done{color:#2e6b3a;font-weight:700;font-size:14px}
+.talents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:6px;margin:8px 0}
+.talent{min-height:56px;text-align:start;border:1.5px solid #d9c08a;border-radius:12px;background:#fff8ea;padding:6px 10px;cursor:pointer;font-size:14px;line-height:1.35}
+.talent b{display:block;font-size:13px;color:var(--ink2)}
+.talent[aria-pressed=true]{background:#5b3a22;color:#fbefd9;border-color:var(--brass)}
+.talent[aria-pressed=true] b{color:#f3d9a6}
+.talent:focus-visible,#shop .close:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.puzzle{background:#fff8ea;border:1.5px solid var(--brass);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:16px;line-height:1.6}
+.treasure{background:#f3e6c8;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.6}
+.rooms{margin:8px 0;padding-inline-start:22px;font-size:15px;line-height:1.7}
+.rooms li.locked{color:#9a8a70}
+.burst circle{animation:burst 1.1s ease-out forwards}
+@keyframes burst{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@media (prefers-reduced-motion: reduce){.burst circle{animation:none;opacity:.8}}
+.log{min-height:44px;margin:8px 0 0;font-size:15px;line-height:1.5;background:#f3e6c8;border-radius:10px;padding:6px 10px}
+.host-hit:focus-visible circle.hring{stroke:#ffd76a;stroke-width:3}
+</style>
+</head>
+<body>
+<header class="bar">
+  <button id="back" class="btn" type="button" data-aria="back"><svg class="flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="title"><h1 data-t="title"></h1><p data-t="stage"></p></div>
+  <button id="lang" class="btn" type="button" lang="en">English</button>
+</header>
+<main id="stage">
+  <svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" data-aria="mapLabel">
+    <defs>
+      <radialGradient id="seaGrad" gradientUnits="userSpaceOnUse" cx="500" cy="500" r="720">
+        <stop offset="0" stop-color="#9fd0cf"/><stop offset=".45" stop-color="#67aebb"/><stop offset="1" stop-color="#2f6f8a"/>
+      </radialGradient>
+      <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6c98a" stop-opacity=".35"/><stop offset=".5" stop-color="#f6c98a" stop-opacity="0"/>
+      </linearGradient>
+      <pattern id="waves" width="60" height="30" patternUnits="userSpaceOnUse">
+        <path d="M0 15 q15 -8 30 0 t30 0" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="2"/>
+      </pattern>
+    </defs>
+    <g id="world"></g>
+  </svg>
+  <div class="hint" id="hint" role="status" data-t="hint"></div>
+  <div class="zoom">
+    <button class="btn" id="zin" type="button" data-aria="zoomIn">+</button>
+    <button class="btn" id="zout" type="button" data-aria="zoomOut">−</button>
+  </div>
+  <svg id="mini" viewBox="0 0 1000 1000" role="button" tabindex="0" data-aria="mini"></svg>
+  <nav class="legend" id="legend" data-aria="legend"></nav>
+  <section id="card" hidden role="dialog" aria-labelledby="cardTitle"></section>
+  <section id="shop" hidden role="dialog" aria-labelledby="shopTitle"></section>
+</main>
+
+<script type="application/json" id="pf-data">
+{
+  "geometry": {"center": [500, 500], "islandRing": 325, "islandRadius": 95, "seaRing": 440, "airRing": 180, "hubRadius": 50},
+  "islands": [
+   {
+    "id": "america",
+    "name": {
+     "ar": "أمريكا",
+     "en": "America"
+    },
+    "palette": {
+     "ground": "#cfa36a",
+     "accent": "#3d5a80",
+     "deep": "#8a4b2a"
+    },
+    "heritage": {
+     "ar": "الجاز، وتراث الشعوب الأصلية، وروح الاختراع",
+     "en": "Jazz, Indigenous heritage, and the spirit of invention"
+    },
+    "sea": {
+     "ar": "السفن الشراعية السريعة وقوارب الكانو",
+     "en": "Fast sailing clippers and canoes"
+    },
+    "gift": {
+     "ar": "أجهزة الملاحة الحديثة والطيران",
+     "en": "Modern navigation instruments and flight"
+    },
+    "architecture": {
+     "ar": "بيوت خشبية بشرفات واسعة، وجسور من الحديد",
+     "en": "Timber houses with wide porches, and iron bridges"
+    },
+    "craft": {
+     "ar": "اللحف المرقّعة، وورش المخترعين",
+     "en": "Patchwork quilts, and inventors' workshops"
+    },
+    "food": {
+     "ar": "خبز الذرة وفطيرة التفاح",
+     "en": "Cornbread and apple pie"
+    },
+    "ship": {
+     "ar": "قارب الكانو من لحاء البتولا",
+     "en": "The birchbark canoe"
+    },
+    "music": {
+     "ar": "لحن قصير من تأليفي على سلّم البلوز",
+     "en": "A short tune I wrote on the blues scale"
+    },
+    "host": {
+     "name": {
+      "ar": "إيلاي",
+      "en": "Eli"
+     },
+     "role": {
+      "ar": "مهندسة أجهزة ملاحة وعازفة بوق",
+      "en": "Navigation-instrument engineer and trumpet player"
+     },
+     "greet": {
+      "ar": "أهلًا! جئتكم ببوصلة إلكترونية، وسأتعلّم منكم قراءة النجوم.",
+      "en": "Welcome! I brought an electronic compass, and I'll learn star-reading from you."
+     }
+    },
+    "sail": "none",
+    "tune": {
+     "base": 261.63,
+     "tempo": 110,
+     "wave": "square",
+     "scale": [
+      0,
+      300,
+      500,
+      600,
+      700,
+      1000
+     ],
+     "notes": [
+      [
+       0,
+       0.75
+      ],
+      [
+       1,
+       0.25
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       0.5
+      ],
+      [
+       4,
+       1.5
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       0.75
+      ],
+      [
+       0,
+       0.25
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       2,
+       0.75
+      ],
+      [
+       3,
+       0.25
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       3
+      ]
+     ]
+    }
+   },
+   {
+    "id": "britain",
+    "name": {
+     "ar": "بريطانيا",
+     "en": "Britain"
+    },
+    "palette": {
+     "ground": "#a8b08a",
+     "accent": "#5a6470",
+     "deep": "#6d4f7a"
+    },
+    "heritage": {
+     "ar": "المسرح، والأدب، والحدائق",
+     "en": "Theatre, literature, and gardens"
+    },
+    "sea": {
+     "ar": "غرينتش وساعة هاريسون لقياس خط الطول",
+     "en": "Greenwich and Harrison's longitude clock"
+    },
+    "gift": {
+     "ar": "الخرائط وساعة خط الطول",
+     "en": "Charts and the longitude clock"
+    },
+    "architecture": {
+     "ar": "بيوت بهياكل خشبية ظاهرة، ومسرح خشبي دائري",
+     "en": "Timber-framed houses, and a round wooden theatre"
+    },
+    "craft": {
+     "ar": "رسم الخرائط وتجليد الكتب",
+     "en": "Mapmaking and bookbinding"
+    },
+    "food": {
+     "ar": "الكعك المحلّى «سكون» مع الشاي",
+     "en": "Scones with tea"
+    },
+    "ship": {
+     "ar": "كَتي سارك، سفينة الشاي السريعة (1869)",
+     "en": "Cutty Sark, the fast tea clipper (1869)"
+    },
+    "music": {
+     "ar": "لحن قصير من تأليفي على المقام الدوري، كأغاني الريف القديمة",
+     "en": "A short tune I wrote in the Dorian mode, like old country songs"
+    },
+    "host": {
+     "name": {
+      "ar": "إيدي",
+      "en": "Edie"
+     },
+     "role": {
+      "ar": "صانعة ساعات وراسمة خرائط",
+      "en": "Clockmaker and mapmaker"
+     },
+     "greet": {
+      "ar": "مرحبًا بكم. الساعة الدقيقة تخبر البحّار أين هو، فلنضبطها معًا.",
+      "en": "Welcome. A true clock tells a sailor where they are, so let's set it together."
+     }
+    },
+    "sail": "square3",
+    "tune": {
+     "base": 293.66,
+     "tempo": 104,
+     "wave": "triangle",
+     "scale": [
+      0,
+      200,
+      300,
+      500,
+      700,
+      900,
+      1000
+     ],
+     "notes": [
+      [
+       0,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       4
+      ]
+     ]
+    }
+   },
+   {
+    "id": "algeria",
+    "name": {
+     "ar": "الجزائر",
+     "en": "Algeria"
+    },
+    "palette": {
+     "ground": "#dcb875",
+     "accent": "#1f7a72",
+     "deep": "#b5532f"
+    },
+    "heritage": {
+     "ar": "القصبة، والزليج، والصحراء، والموسيقى الأندلسية",
+     "en": "The Casbah, zellige tilework, the desert, and Andalusian music"
+    },
+    "sea": {
+     "ar": "موانئ المتوسط، واهتداء القوافل بالنجوم",
+     "en": "Mediterranean ports, and caravans guided by the stars"
+    },
+    "gift": {
+     "ar": "الألواح الشمسية والاهتداء بالنجوم",
+     "en": "Solar panels and finding the way by the stars"
+    },
+    "architecture": {
+     "ar": "بيوت القصبة البيضاء المتلاصقة بأفنيتها وأسطحها",
+     "en": "The white, close-set houses of the Casbah, with courtyards and roofs"
+    },
+    "craft": {
+     "ar": "الزليج والنحاس المنقوش",
+     "en": "Zellige tiles and engraved copper"
+    },
+    "food": {
+     "ar": "الكسكس بالخضار",
+     "en": "Couscous with vegetables"
+    },
+    "ship": {
+     "ar": "الشبّاك، سفينة المتوسط ذات الأشرعة المثلثة",
+     "en": "The xebec, a Mediterranean ship with triangular sails"
+    },
+    "music": {
+     "ar": "لحن قصير من تأليفي على مقام الحجاز",
+     "en": "A short tune I wrote in maqam Hijaz"
+    },
+    "host": {
+     "name": {
+      "ar": "نور",
+      "en": "Nour"
+     },
+     "role": {
+      "ar": "مهندسة طاقة شمسية ودليلة صحراء",
+      "en": "Solar engineer and desert guide"
+     },
+     "greet": {
+      "ar": "أهلًا وسهلًا. الشمس تمدّ السفينة بالطاقة، والنجوم تدلّها على الطريق.",
+      "en": "Welcome. The sun powers the ship, and the stars show it the way."
+     }
+    },
+    "sail": "lateen",
+    "tune": {
+     "base": 293.66,
+     "tempo": 100,
+     "wave": "triangle",
+     "scale": [
+      0,
+      100,
+      400,
+      500,
+      700,
+      800,
+      1000
+     ],
+     "notes": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0.5
+      ],
+      [
+       2,
+       0.5
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       0.5
+      ],
+      [
+       2,
+       0.5
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       4,
+       0.5
+      ],
+      [
+       3,
+       0.5
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       3
+      ]
+     ]
+    }
+   },
+   {
+    "id": "palestine",
+    "name": {
+     "ar": "فلسطين",
+     "en": "Palestine"
+    },
+    "palette": {
+     "ground": "#b9b27a",
+     "accent": "#5f6b2e",
+     "deep": "#a33636"
+    },
+    "heritage": {
+     "ar": "التطريز، والزيتون، والدبكة، والقدس",
+     "en": "Embroidery, olives, dabke, and Jerusalem"
+    },
+    "sea": {
+     "ar": "ميناءا يافا وعكا، وصيادو غزة",
+     "en": "The ports of Jaffa and Acre, and the fishers of Gaza"
+    },
+    "gift": {
+     "ar": "الأشرعة المطرزة، وتمثال المقدمة من خشب الزيتون",
+     "en": "Embroidered sails, and an olive-wood figurehead"
+    },
+    "architecture": {
+     "ar": "بيوت حجرية بقباب، وأسواق قديمة مسقوفة",
+     "en": "Stone houses with domes, and old covered markets"
+    },
+    "craft": {
+     "ar": "التطريز، ونحت خشب الزيتون",
+     "en": "Embroidery, and olive-wood carving"
+    },
+    "food": {
+     "ar": "المسخّن: خبز وزيت زيتون وسمّاق وبصل",
+     "en": "Musakhan: bread, olive oil, sumac and onion"
+    },
+    "ship": {
+     "ar": "قوارب الصيد الخشبية في يافا وغزة",
+     "en": "The wooden fishing boats of Jaffa and Gaza"
+    },
+    "music": {
+     "ar": "لحن قصير من تأليفي على مقام البياتي",
+     "en": "A short tune I wrote in maqam Bayati"
+    },
+    "host": {
+     "name": {
+      "ar": "سلمى",
+      "en": "Salma"
+     },
+     "role": {
+      "ar": "مطرّزة ونحّاتة خشب زيتون",
+      "en": "Embroiderer and olive-wood carver"
+     },
+     "greet": {
+      "ar": "أهلًا بكم. كل غرزة في الشراع تحكي حكاية، وسنطرّزها معًا.",
+      "en": "Welcome. Every stitch in the sail tells a story, and we'll sew them together."
+     }
+    },
+    "sail": "lateen",
+    "tune": {
+     "base": 293.66,
+     "tempo": 90,
+     "wave": "sine",
+     "scale": [
+      0,
+      150,
+      300,
+      500,
+      700,
+      800,
+      1000
+     ],
+     "notes": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       4
+      ]
+     ]
+    }
+   },
+   {
+    "id": "russia",
+    "name": {
+     "ar": "روسيا",
+     "en": "Russia"
+    },
+    "palette": {
+     "ground": "#d9d3bd",
+     "accent": "#2f5d50",
+     "deep": "#9a3b32"
+    },
+    "heritage": {
+     "ar": "الكنائس الخشبية، والباليه، والحكايات",
+     "en": "Wooden churches, ballet, and folk tales"
+    },
+    "sea": {
+     "ar": "قوارب «الكوتش» للمياه الجليدية",
+     "en": "Koch boats built for icy waters"
+    },
+    "gift": {
+     "ar": "خشب الصواري والملاحة في البرد",
+     "en": "Mast timber and sailing in the cold"
+    },
+    "architecture": {
+     "ar": "كنائس خشبية بقباب، وبيوت «إيزبا» من جذوع الأشجار",
+     "en": "Wooden domed churches, and log houses called izbas"
+    },
+    "craft": {
+     "ar": "النحت على الخشب وزخرفة النوافذ",
+     "en": "Woodcarving and carved window frames"
+    },
+    "food": {
+     "ar": "البليني، فطائر رقيقة مع العسل",
+     "en": "Blini, thin pancakes with honey"
+    },
+    "ship": {
+     "ar": "الكوتش، قارب الصيادين في البحر الأبيض",
+     "en": "The koch, the fishers' boat of the White Sea"
+    },
+    "music": {
+     "ar": "لحن قصير من تأليفي على سلّم صغير بطابع شعبي",
+     "en": "A short folk-style tune I wrote in a minor key"
+    },
+    "host": {
+     "name": {
+      "ar": "ميلا",
+      "en": "Mila"
+     },
+     "role": {
+      "ar": "صانعة قوارب من ساحل الشمال",
+      "en": "Boatbuilder from the northern coast"
+     },
+     "greet": {
+      "ar": "مرحبًا! أحضرت خشب الشمال، يصبر على البرد ويحمل الأشرعة.",
+      "en": "Hello! I brought northern timber; it bears the cold and carries the sails."
+     }
+    },
+    "sail": "square",
+    "tune": {
+     "base": 220.0,
+     "tempo": 96,
+     "wave": "triangle",
+     "scale": [
+      0,
+      200,
+      300,
+      500,
+      700,
+      800,
+      1000
+     ],
+     "notes": [
+      [
+       0,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       4
+      ]
+     ]
+    }
+   },
+   {
+    "id": "china",
+    "name": {
+     "ar": "الصين",
+     "en": "China"
+    },
+    "palette": {
+     "ground": "#a9c7a8",
+     "accent": "#a8322d",
+     "deep": "#3f6b5c"
+    },
+    "heritage": {
+     "ar": "الحرير، والخزف، والفوانيس",
+     "en": "Silk, porcelain, and lanterns"
+    },
+    "sea": {
+     "ar": "سفن الجنك والحجرات المانعة للغرق",
+     "en": "Junk ships and watertight compartments"
+    },
+    "gift": {
+     "ar": "البوصلة والحجرات المانعة للغرق",
+     "en": "The compass and watertight compartments"
+    },
+    "architecture": {
+     "ar": "أسقف متدرّجة بحواف مرفوعة، وبيوت حول أفنية",
+     "en": "Tiered roofs with upturned eaves, and houses around courtyards"
+    },
+    "craft": {
+     "ar": "نسج الحرير وصناعة الخزف",
+     "en": "Silk weaving and porcelain making"
+    },
+    "food": {
+     "ar": "الزلابية المسلوقة «جياوزي»",
+     "en": "Boiled dumplings, jiaozi"
+    },
+    "ship": {
+     "ar": "الجنك، بأشرعته المدعّمة بالخيزران",
+     "en": "The junk, with bamboo-battened sails"
+    },
+    "music": {
+     "ar": "لحن قصير من تأليفي على السلّم الخماسي",
+     "en": "A short tune I wrote on the pentatonic scale"
+    },
+    "host": {
+     "name": {
+      "ar": "لين",
+      "en": "Lin"
+     },
+     "role": {
+      "ar": "صانع بوصلات وبنّاء سفن",
+      "en": "Compass maker and shipwright"
+     },
+     "greet": {
+      "ar": "أهلًا بكم. سنقسم بطن السفينة حجرات، فلا يغرقها ثقب واحد.",
+      "en": "Welcome. We'll divide the hull into compartments, so one leak can't sink it."
+     }
+    },
+    "sail": "battened",
+    "tune": {
+     "base": 392.0,
+     "tempo": 84,
+     "wave": "sine",
+     "scale": [
+      0,
+      200,
+      400,
+      700,
+      900
+     ],
+     "notes": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       4
+      ]
+     ]
+    }
+   },
+   {
+    "id": "japan",
+    "name": {
+     "ar": "اليابان",
+     "en": "Japan"
+    },
+    "palette": {
+     "ground": "#c9a47e",
+     "accent": "#2f4a7a",
+     "deep": "#7a4b2b"
+    },
+    "heritage": {
+     "ar": "الحدائق، والخط، والشاي",
+     "en": "Gardens, calligraphy, and tea"
+    },
+    "sea": {
+     "ar": "وصلات خشبية متداخلة بلا مسامير",
+     "en": "Interlocking wooden joints without nails"
+    },
+    "gift": {
+     "ar": "هيكل السفينة بوصلات بلا مسامير",
+     "en": "The ship's hull, joined without nails"
+    },
+    "architecture": {
+     "ar": "بيوت خشبية بأسقف مائلة واسعة وأبواب منزلقة",
+     "en": "Wooden houses with wide sloping roofs and sliding doors"
+    },
+    "craft": {
+     "ar": "صناعة الورق التقليدي «واشي»",
+     "en": "Traditional washi papermaking"
+    },
+    "food": {
+     "ar": "كرات الأرز «أونيغيري» وحساء الميسو",
+     "en": "Rice balls (onigiri) and miso soup"
+    },
+    "ship": {
+     "ar": "كيتامايبوني، سفن التجارة الخشبية القديمة",
+     "en": "Kitamaebune, the old wooden trading ships"
+    },
+    "music": {
+     "ar": "لحن قصير من تأليفي على السلّم الخماسي «إن»",
+     "en": "A short tune I wrote on the 'in' pentatonic scale"
+    },
+    "host": {
+     "name": {
+      "ar": "هارو",
+      "en": "Haru"
+     },
+     "role": {
+      "ar": "نجّار وصلات خشبية",
+      "en": "Wood-joinery carpenter"
+     },
+     "greet": {
+      "ar": "مرحبًا بكم. القطعة الجيدة تمسك أختها بلا مسمار، وكذلك الأصدقاء.",
+      "en": "Welcome. A good piece holds its neighbour without a nail, and so do friends."
+     }
+    },
+    "sail": "square",
+    "tune": {
+     "base": 293.66,
+     "tempo": 80,
+     "wave": "triangle",
+     "scale": [
+      0,
+      100,
+      500,
+      700,
+      800
+     ],
+     "notes": [
+      [
+       0,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       0,
+       4
+      ]
+     ]
+    }
+   }
+  ],
+  "rings": [
+    {"id": "sea", "kind": "ring", "mode": "sea", "minutes": 180, "capacity": 400, "color": "#174d66"},
+    {"id": "land", "kind": "ring", "mode": "land", "minutes": 40, "capacity": 1200, "color": "#8b6a45"},
+    {"id": "air", "kind": "ring", "mode": "air", "minutes": 25, "capacity": 20, "color": "#6b4f9a"},
+    {"id": "radial", "kind": "radial", "mode": "sea", "minutes": 70, "capacity": 300, "color": "#d9b24f"}
+  ],
+  "priorities": [
+    {"id": "ambulance", "rings": ["sea", "land", "air", "radial"], "change": 5, "color": "#d7263d"},
+    {"id": "food", "rings": ["sea", "land", "radial"], "change": 10, "color": "#2e8b57"},
+    {"id": "people", "rings": ["sea", "land", "radial"], "change": 15, "color": "#e39b2d"},
+    {"id": "goods", "rings": ["sea", "land", "radial"], "change": 30, "color": "#6b4f3a"}
+  ],
+  "talents": {"japan": {"ar": "الوصلات الخشبية بلا مسامير", "en": "Wooden joints without nails"}, "china": {"ar": "البوصلة والحجرات المانعة للغرق", "en": "The compass and watertight compartments"}, "america": {"ar": "الأجهزة الحديثة والطيران", "en": "Modern instruments and flight"}, "algeria": {"ar": "الطاقة الشمسية والاهتداء بالنجوم", "en": "Solar power and finding the way by the stars"}, "britain": {"ar": "الخرائط وقياس الزمن", "en": "Charts and keeping time"}, "russia": {"ar": "خشب الشمال والملاحة في البرد", "en": "Northern timber and sailing in the cold"}, "palestine": {"ar": "التطريز ونحت خشب الزيتون", "en": "Embroidery and olive-wood carving"}},
+  "parts": [
+   {
+    "id": "hull",
+    "island": "japan",
+    "partner": "china",
+    "name": {
+     "ar": "هيكل السفينة",
+     "en": "The hull"
+    },
+    "puzzle": {
+     "ar": "قراصنة الألوان يتحدّونكم: ابنوا بطن سفينة تمسك ألواحه بلا مسمار واحد، ولا يغرقها ثقب واحد.",
+     "en": "The Colour Pirates dare you: build a hull whose planks hold without a single nail, and that one leak cannot sink."
+    },
+    "hint": {
+     "ar": "فكّروا في من يعرف الوصلات، ومن يعرف تقسيم بطن السفينة.",
+     "en": "Think of who knows joints, and who knows how to divide a hull."
+    },
+    "treasure": {
+     "ar": "في النجارة اليابانية التقليدية تتعشّق القطع الخشبية فيمسك بعضها بعضًا دون مسامير.",
+     "en": "In traditional Japanese joinery, wooden pieces interlock and hold each other without nails."
+    },
+    "room": {
+     "ar": "ورشة النجارة: تُصلَح فيها الألواح بلا مسامير.",
+     "en": "The joinery shop, where planks are repaired without nails."
+    }
+   },
+   {
+    "id": "compass",
+    "island": "china",
+    "partner": "america",
+    "name": {
+     "ar": "البوصلة والحجرات",
+     "en": "Compass and compartments"
+    },
+    "puzzle": {
+     "ar": "يريد القراصنة بوصلة لا تخطئ: إبرة مغناطيسية قديمة تُضبط على جهاز حديث، فمن يجمعهما؟",
+     "en": "The pirates want a compass that never errs: an old magnetic needle checked against a modern device. Who can bring both?"
+    },
+    "hint": {
+     "ar": "إحدى الموهبتين قديمة جدًّا، والأخرى حديثة.",
+     "en": "One talent is very old, the other very new."
+    },
+    "treasure": {
+     "ar": "قسّم بنّاؤو سفن الجنك الصينية بطن السفينة حجرات منفصلة، فإذا دخل الماء حجرة بقيت الأخرى جافة.",
+     "en": "Chinese junk builders divided the hull into separate compartments, so if water entered one, the others stayed dry."
+    },
+    "room": {
+     "ar": "الحجرات المانعة للغرق وغرفة البوصلة.",
+     "en": "The watertight compartments and the compass room."
+    }
+   },
+   {
+    "id": "instruments",
+    "island": "america",
+    "partner": "algeria",
+    "name": {
+     "ar": "أجهزة الملاحة الحديثة",
+     "en": "Modern navigation instruments"
+    },
+    "puzzle": {
+     "ar": "أجهزة الملاحة تحتاج كهرباء في عرض البحر، بعيدًا عن أي ميناء. من يشغّلها؟",
+     "en": "The navigation instruments need power far out at sea, away from any port. Who can run them?"
+    },
+    "hint": {
+     "ar": "الأجهزة من بلد، والطاقة من الشمس.",
+     "en": "The instruments come from one country, the power from the sun."
+    },
+    "treasure": {
+     "ar": "صنعت شعوب أصلية في شمال أمريكا قوارب الكانو من لحاء البتولا، خفيفة يحملها المرء على كتفه بين الأنهار.",
+     "en": "Indigenous peoples of North America made canoes from birch bark, light enough to carry on a shoulder between rivers."
+    },
+    "room": {
+     "ar": "غرفة الأجهزة الحديثة.",
+     "en": "The modern instruments room."
+    }
+   },
+   {
+    "id": "solar",
+    "island": "algeria",
+    "partner": "britain",
+    "name": {
+     "ar": "الألواح الشمسية ودليل النجوم",
+     "en": "Solar panels and the star guide"
+    },
+    "puzzle": {
+     "ar": "في الليل لا شمس للألواح. يريد القراصنة أن يعرفوا مكانهم من النجوم والوقت وحدهما. من يعينهم؟",
+     "en": "At night the panels get no sun. The pirates want to find their place from the stars and the time alone. Who can help?"
+    },
+    "hint": {
+     "ar": "النجوم تعطي الاتجاه، والساعة الدقيقة تعطي خط الطول.",
+     "en": "The stars give direction; an accurate clock gives longitude."
+    },
+    "treasure": {
+     "ar": "اهتدت قوافل الصحراء بالنجوم ليلًا، كما يهتدي البحّارة في عرض البحر.",
+     "en": "Desert caravans found their way by the stars at night, just as sailors do at sea."
+    },
+    "room": {
+     "ar": "مخزن الطاقة الشمسية وقبة رصد النجوم.",
+     "en": "The solar store and the star-watching dome."
+    }
+   },
+   {
+    "id": "charts",
+    "island": "britain",
+    "partner": "russia",
+    "name": {
+     "ar": "الخرائط وساعة خط الطول",
+     "en": "Charts and the longitude clock"
+    },
+    "puzzle": {
+     "ar": "تحتاج السفينة خريطة لطريق الشمال البارد، حيث يتجمّد الماء. من يرسمها ومن يعرف ذلك البحر؟",
+     "en": "The ship needs a chart of the cold northern route, where the water freezes. Who draws it, and who knows that sea?"
+    },
+    "hint": {
+     "ar": "راسم الخرائط يحتاج من عاش في البرد.",
+     "en": "The mapmaker needs someone who has lived in the cold."
+    },
+    "treasure": {
+     "ar": "سمحت ساعة جون هاريسون البحرية (1759) للبحّارة بحساب خط الطول في عرض البحر.",
+     "en": "John Harrison's sea watch (1759) let sailors work out their longitude at sea."
+    },
+    "room": {
+     "ar": "غرفة الخرائط والساعة.",
+     "en": "The chart and clock room."
+    }
+   },
+   {
+    "id": "mast",
+    "island": "russia",
+    "partner": "palestine",
+    "name": {
+     "ar": "الصواري",
+     "en": "The masts"
+    },
+    "puzzle": {
+     "ar": "صارٍ طويل يحمل شراعًا ثقيلًا مطرّزًا ولا ينكسر في الريح. من يأتي بالخشب ومن يأتي بالشراع؟",
+     "en": "A tall mast must carry a heavy embroidered sail without breaking in the wind. Who brings the wood, and who brings the sail?"
+    },
+    "hint": {
+     "ar": "خشب صبور على البرد، وشراع عليه حكايات.",
+     "en": "Wood that bears the cold, and a sail full of stories."
+    },
+    "treasure": {
+     "ar": "صنع سكان ساحل البحر الأبيض قوارب الكوتش ببطن مستدير، فإذا ضغطها الجليد رفعها بدل أن يسحقها.",
+     "en": "People of the White Sea coast built koch boats with rounded hulls, so pressing ice lifted them instead of crushing them."
+    },
+    "room": {
+     "ar": "مخزن الأخشاب والحبال.",
+     "en": "The timber and rope store."
+    }
+   },
+   {
+    "id": "sails",
+    "island": "palestine",
+    "partner": "japan",
+    "name": {
+     "ar": "الأشرعة المطرزة وتمثال المقدمة",
+     "en": "Embroidered sails and figurehead"
+    },
+    "puzzle": {
+     "ar": "تمثال من خشب الزيتون يجب أن يُثبَّت في مقدمة السفينة دون أن يُثقب بمسمار. من ينحته ومن يثبّته؟",
+     "en": "An olive-wood figurehead must be fixed to the bow without a nail through it. Who carves it, and who fixes it?"
+    },
+    "hint": {
+     "ar": "النحّات يحتاج نجّار الوصلات.",
+     "en": "The carver needs the joinery carpenter."
+    },
+    "treasure": {
+     "ar": "يختلف نقش التطريز الفلسطيني من بلدة إلى أخرى، فيُعرف به أصل الثوب.",
+     "en": "Palestinian embroidery patterns differ from town to town, so a dress shows where it comes from."
+    },
+    "room": {
+     "ar": "مشغل التطريز وغرفة الضيافة.",
+     "en": "The embroidery workshop and the guest room."
+    }
+   }
+  ],
+  "trips": [
+    {"id": "t1", "prio": "ambulance", "from": "palestine", "to": "russia"},
+    {"id": "t2", "prio": "food", "from": "algeria", "to": "japan"},
+    {"id": "t3", "prio": "people", "from": "america", "to": "china"},
+    {"id": "t4", "prio": "goods", "from": "britain", "to": "palestine"}
+  ]
+}
+</script>
+
+<script>
+(function(){
+"use strict";
+var DATA = JSON.parse(document.getElementById("pf-data").textContent);
+var NS = "http://www.w3.org/2000/svg";
+var G = DATA.geometry, CX = G.center[0], CY = G.center[1], N = DATA.islands.length;
+
+var T = {
+  ar: {
+    title:"أسطول السلام", stage:"المرحلة 4 · الورشة والقراصنة ورحلة النهاية", langBtn:"English",
+    back:"رجوع", zoomIn:"تكبير", zoomOut:"تصغير", mini:"الخريطة الصغيرة: المس مكانًا للانتقال إليه", legend:"حلقات الشبكة",
+    mapLabel:"خريطة الجزر السبع والميناء الأم", close:"إغلاق",
+    hint:"المس جزيرة لتكبيرها، وقرّب أو بعّد بإصبعين.",
+    heritage:"تراثها", sea:"إرثها في البحر والخشب", gift:"هديتها للسفينة", station:"المحطة",
+    stationText:"محطة واحدة تجمع الميناء والقطار والمهبط.", routes:"خطوطها",
+    nextNote:"الورشة وداخل السفينة في المرحلة 4، وحساب الطرق والعاصفة في المرحلة 3.",
+    architecture:"عمارتها", craft:"حرفتها", food:"طعامها", ship:"سفينتها التراثية", music:"موسيقاها", host:"المضيف",
+    play:"▶ استمع إلى اللحن", stop:"■ أوقف اللحن", noSound:"الصوت غير متاح في هذا المتصفح",
+    enterCity:"ادخل المدينة والميناء", openIsland:"افتح الجزيرة", fromIsland:"من {n}", workshop:"الورشة",
+    hostLabel:"المضيف: {n}",
+    tripsBtn:"الرحلات", stormBtn:"العاصفة", trips:"الرحلات",
+    tripsIntro:"تنطلق الرحلات بالأولوية: الإسعاف، ثم الغذاء والدواء، ثم الناس، ثم البضائع. المس أي خط على الخريطة لتقطعه، فتتحول الرحلات إلى طريق بديل.",
+    prio_ambulance:"إسعاف", prio_food:"غذاء ودواء", prio_people:"ناس", prio_goods:"بضائع",
+    leg_sea:"سفينة إلى {n}", leg_land:"قطار إلى {n}", leg_air:"منطاد إلى {n}", leg_radial:"عبّارة إلى {n}", legChange:"تبديل {m}",
+    noRoute:"لا طريق مفتوح الآن", arrow:"←", total:"المجموع", yourTrip:"رحلتك",
+    plan:"خطّط رحلة", from:"من", to:"إلى", prio:"الأولوية", calc:"احسب أسرع طريق", same:"اختر مكانين مختلفين.",
+    cutCount:"الخطوط المقطوعة: {n}", reopenAll:"أعد فتح كل الخطوط", cutRule:"قاعدة التوجيه: الإسعاف وحده يستعمل الحلقة الجوية، وزمن التبديل بين الوسائل 5 د للإسعاف، و10 للغذاء والدواء، و15 للناس، و30 للبضائع.",
+    cut:"مقطوع", cutBtn:"اقطع هذا الخط", reopenBtn:"أعد فتح الخط",
+    cutMsg:"قُطع الخط، وتحوّلت {n} من الرحلات إلى طريق بديل.", cutNone:"قُطع الخط، ولم تمرّ به أي رحلة.", lostMsg:" {n} بلا طريق الآن.",
+    reopenMsg:"فُتح الخط، وعادت الرحلات إلى أسرع طريق.",
+    navTitle:"الملاحة على هذه السفينة", manual:"يدوي", modern:"حديث",
+    manualList:"النجوم، والإسطرلاب، والبوصلة، والخريطة الورقية، والرياح.", modernList:"تحديد الموقع، والرادار، والتعرف الآلي على السفن، ونشرات الطقس.",
+    navNote:"يتعلم الركاب الملاحة اليدوية ويجربونها، ويراقب الطاقم المسار بالأجهزة الحديثة طوال الوقت.",
+    stormTitle:"العاصفة", stormIntro:"توقفت الأجهزة الحديثة. أوصل السفينة من ميناء {a} إلى ميناء {b} بالملاحة اليدوية وحدها.",
+    modernOff:"تحديد الموقع، والرادار، والتعرف الآلي، والطقس: متوقفة", compass:"البوصلة", chart:"الخريطة الورقية",
+    chartText:"اتجاه الميناء من نقطة الانطلاق: {b}°", wind:"الريح", windText:"من {d}، تدفع السفينة قليلًا", steps:"الخطوات",
+    left:"يسارًا 15°", right:"يمينًا 15°", sailBtn:"أبحر", stars:"انظر إلى النجوم", lead:"قِس العمق",
+    starsFix:"انقشعت الغيوم: من موقعك الآن، الميناء على اتجاه {b}° وعلى بعد {n} خطوات تقريبًا.", starsHidden:"الغيوم كثيفة، فلا نجوم الآن. حاول بعد خطوة أو اثنتين.",
+    deep:"عميق: لا يابسة قريبة.", shoal:"القاع يقترب: يابسة على مقربة.", veryShoal:"قريب جدًّا من اليابسة!",
+    coast:"اقتربت من شاطئ {n}، فعاد الطاقم بالسفينة إلى عرض البحر.", hubNear:"هذا الميناء الأم، وليس وجهتك. عُد إلى عرض البحر.", tooFar:"بلغت الحلقة البحرية الخارجية. عُد إلى البحر الداخلي.",
+    sailed:"أبحرت خطوة باتجاه {h}°.", turned:"الاتجاه الآن {h}°.",
+    won:"وصلت السفينة إلى ميناء {b} في {n} خطوة، بالملاحة اليدوية وحدها.", again:"عاصفة أخرى", endStorm:"أنهِ العاصفة", instrumentsBack:"عادت الأجهزة الحديثة إلى العمل.",
+    shopBtn:"الورشة", shopTitle:"ورشة السفينة في الميناء الأم", outside:"من الخارج", inside:"من الداخل",
+    shopIntro:"لعبة القراصنة: لا قتل ولا دم ولا سلاح. مدافعنا تطلق الألوان والماء والألعاب النارية، والكنز معرفة. كل لغز يحتاج موهبتين من دولتين، فلا يفوز أحد وحده.",
+    progress:"رُكّب {n} من 7", fromIsl:"هدية {n}", installed:"مركّب", solve:"حلّ اللغز", pick2:"اختر موهبتين من دولتين مختلفتين:",
+    tryTogether:"جرّبوا معًا", back2:"عُد إلى القطع", half:"نصف الجواب صحيح: موهبة {n} في مكانها. من يكمل اللغز؟", none2:"ليس هذا بعد. {h}",
+    solved:"انطلقت مدافع الألوان والماء! رُكّبت القطعة: {p}.", treasure:"الكنز: معرفة من {n}", locked:"لم يُركَّب بعد",
+    insideNote:"داخل السفينة سبع غرف، لكل دولة غرفة بما أهدته.", sail7:"أبحر حول الجزر السبع", enterShop:"ادخل الورشة",
+    welcome:"أهل {n} على الشاطئ يستقبلون السفينة.", doneTitle:"اكتملت السفينة", doneText:"أبحرت السفينة حول الجزر السبع، وخرج أهل كل جزيرة لاستقبالها.",
+    restart:"ابدأ من جديد", toMap:"عُد إلى الخريطة", skip:"تخطَّ الرحلة", talentOf:"{n}",
+    dirs:"الشمال|الشمال الشرقي|الشرق|الجنوب الشرقي|الجنوب|الجنوب الغربي|الغرب|الشمال الغربي", tuneNote:"اللحن من تأليفي، مستوحى من الطابع الموسيقي للبلد، وليس لحنًا تقليديًّا منقولًا.",
+    hubName:"الميناء الأم", hubWho:"قلب الشبكة",
+    hubText:"تلتقي فيه الخيوط الشعاعية السبعة، وفيه الورشة المشتركة التي ستُبنى فيها السفينة.",
+    message:"نبني السفن معًا، ونلعب القراصنة معًا، ولا يقتل بعضنا بعضًا.",
+    message2:"سبع دول تتشارك مواهبها والنِّعم التي أسبغها الله عليها لتبني سفينة واحدة.",
+    ring_sea:"الحلقة البحرية", ring_land:"الحلقة البرية", ring_air:"الحلقة الجوية", ring_radial:"الخيوط الشعاعية",
+    ringPlace_sea:"الخارجية", ringPlace_land:"الوسطى", ringPlace_air:"الداخلية", ringPlace_radial:"إلى الميناء الأم",
+    mode_sea:"بحرًا", mode_land:"برًّا", mode_air:"جوًّا",
+    vehicle_sea:"سفن خشبية للناس والحرف والبضائع غير العاجلة",
+    vehicle_land:"قطارات وجسور، ومسارات للمشي والدراجات",
+    vehicle_air:"مناطيد وطائرات خفيفة للإسعاف والبريد العاجل",
+    vehicle_radial:"عبّارات خشبية عبر البحر الداخلي",
+    linkTitle:"{a} ⟷ {b}", ring:"الحلقة", time:"الزمن", capacity:"السعة", status:"الحالة", open:"مفتوح",
+    vehicles:"الوسيلة", people:"راكب في الرحلة",
+    linkNote:"أرقام افتراضية لهذا العالم، يُحسب بها أسرع طريق في المرحلة 3.",
+    h:"س", m:"د", islandLabel:"جزيرة {n}", linkLabel:"{ring}: {a} ⟷ {b}"
+  },
+  en: {
+    title:"Peace Fleet", stage:"Stage 4 · Workshop, pirates and the final voyage", langBtn:"العربية",
+    back:"Back", zoomIn:"Zoom in", zoomOut:"Zoom out", mini:"Mini-map: tap a spot to go there", legend:"Network rings",
+    mapLabel:"Map of the seven islands and the Mother Port", close:"Close",
+    hint:"Tap an island to zoom in. Pinch with two fingers to zoom.",
+    heritage:"Heritage", sea:"Legacy at sea and in wood", gift:"Gift to the ship", station:"Station",
+    stationText:"One station joins the port, the railway and the airstrip.", routes:"Routes",
+    nextNote:"The workshop and the inside of the ship come in Stage 4; routes and the storm in Stage 3.",
+    architecture:"Architecture", craft:"Craft", food:"Food", ship:"Heritage ship", music:"Music", host:"Host",
+    play:"▶ Play the tune", stop:"■ Stop the tune", noSound:"Sound isn't available in this browser",
+    enterCity:"Enter the town and harbour", openIsland:"Open the island", fromIsland:"From {n}", workshop:"Workshop",
+    hostLabel:"Host: {n}",
+    tripsBtn:"Trips", stormBtn:"Storm", trips:"Trips",
+    tripsIntro:"Trips leave by priority: ambulances, then food and medicine, then people, then goods. Tap any line on the map to cut it, and the trips switch to another route.",
+    prio_ambulance:"Ambulance", prio_food:"Food and medicine", prio_people:"People", prio_goods:"Goods",
+    leg_sea:"Ship to {n}", leg_land:"Train to {n}", leg_air:"Airship to {n}", leg_radial:"Ferry to {n}", legChange:"change {m}",
+    noRoute:"No open route right now", arrow:"→", total:"Total", yourTrip:"Your trip",
+    plan:"Plan a trip", from:"From", to:"To", prio:"Priority", calc:"Find the fastest route", same:"Pick two different places.",
+    cutCount:"Lines cut: {n}", reopenAll:"Reopen all lines", cutRule:"Routing rule: only ambulances use the air ring. Changing vehicles takes 5 min for ambulances, 10 for food and medicine, 15 for people and 30 for goods.",
+    cut:"Cut", cutBtn:"Cut this line", reopenBtn:"Reopen this line",
+    cutMsg:"Line cut. {n} trips switched to another route.", cutNone:"Line cut. No trip was using it.", lostMsg:" {n} now have no route.",
+    reopenMsg:"Line reopened, and trips went back to the fastest route.",
+    navTitle:"Navigation on this ship", manual:"Manual", modern:"Modern",
+    manualList:"The stars, the astrolabe, the compass, paper charts and the wind.", modernList:"Satellite positioning, radar, ship identification (AIS) and weather reports.",
+    navNote:"Passengers learn manual navigation and try it, while the crew watches the course on modern instruments the whole time.",
+    stormTitle:"The storm", stormIntro:"The modern instruments have stopped. Bring the ship from the port of {a} to the port of {b} by manual navigation alone.",
+    modernOff:"Positioning, radar, AIS and weather: stopped", compass:"Compass", chart:"Paper chart",
+    chartText:"Bearing to the port from the start: {b}°", wind:"Wind", windText:"from the {d}, pushing the ship a little", steps:"Steps",
+    left:"Left 15°", right:"Right 15°", sailBtn:"Sail", stars:"Look at the stars", lead:"Sound the depth",
+    starsFix:"The clouds parted: from where you are, the port bears {b}°, about {n} steps away.", starsHidden:"The clouds are thick; no stars now. Try again in a step or two.",
+    deep:"Deep: no land nearby.", shoal:"The bottom is rising: land is close.", veryShoal:"Very close to land!",
+    coast:"You came close to the shore of {n}, so the crew took the ship back out to sea.", hubNear:"That's the Mother Port, not your destination. Head back out to sea.", tooFar:"You reached the outer sea ring. Head back into the inner sea.",
+    sailed:"Sailed one step on {h}°.", turned:"Heading is now {h}°.",
+    won:"The ship reached the port of {b} in {n} steps, by manual navigation alone.", again:"Another storm", endStorm:"End the storm", instrumentsBack:"The modern instruments are working again.",
+    shopBtn:"Workshop", shopTitle:"The ship workshop at the Mother Port", outside:"Outside", inside:"Inside",
+    shopIntro:"The pirate game: no killing, no blood, no weapons. Our cannons fire colours, water and fireworks, and the treasure is knowledge. Every puzzle needs two talents from two countries, so nobody wins alone.",
+    progress:"{n} of 7 fitted", fromIsl:"Gift of {n}", installed:"Fitted", solve:"Solve the puzzle", pick2:"Pick two talents from two different countries:",
+    tryTogether:"Try together", back2:"Back to the parts", half:"Half right: {n}'s talent fits. Who completes the puzzle?", none2:"Not yet. {h}",
+    solved:"The colour-and-water cannons fire! Part fitted: {p}.", treasure:"Treasure: knowledge from {n}", locked:"Not fitted yet",
+    insideNote:"The ship has seven rooms inside, one for each country's gift.", sail7:"Sail around the seven islands", enterShop:"Enter the workshop",
+    welcome:"The people of {n} come down to the shore to welcome the ship.", doneTitle:"The ship is complete", doneText:"The ship sailed around the seven islands, and the people of every island came out to welcome it.",
+    restart:"Start again", toMap:"Back to the map", skip:"Skip the voyage", talentOf:"{n}",
+    dirs:"north|northeast|east|southeast|south|southwest|west|northwest", tuneNote:"I wrote the tune, inspired by the country's musical feel; it is not a traditional melody.",
+    hubName:"Mother Port", hubWho:"Heart of the web",
+    hubText:"The seven radial lines meet here, and so does the shared workshop where the ship will be built.",
+    message:"We build ships together, we play pirates together, and we do not kill one another.",
+    message2:"Seven nations share their talents and the blessings God has bestowed on them to build one ship.",
+    ring_sea:"Sea ring", ring_land:"Land ring", ring_air:"Air ring", ring_radial:"Radial lines",
+    ringPlace_sea:"outer", ringPlace_land:"middle", ringPlace_air:"inner", ringPlace_radial:"to the Mother Port",
+    mode_sea:"by sea", mode_land:"by land", mode_air:"by air",
+    vehicle_sea:"Wooden ships for people, crafts and non-urgent goods",
+    vehicle_land:"Trains and bridges, with paths for walking and cycling",
+    vehicle_air:"Airships and light aircraft for ambulances and urgent mail",
+    vehicle_radial:"Wooden ferries across the inner sea",
+    linkTitle:"{a} ⟷ {b}", ring:"Ring", time:"Time", capacity:"Capacity", status:"Status", open:"Open",
+    vehicles:"Vehicles", people:"passengers per trip",
+    linkNote:"Made-up figures for this world. Stage 3 uses them to find the fastest route.",
+    h:"h", m:"min", islandLabel:"Island: {n}", linkLabel:"{ring}: {a} ⟷ {b}"
+  }
+};
+var lang = "ar";
+try { var saved = localStorage.getItem("pf-lang"); if (saved === "en" || saved === "ar") lang = saved; } catch(e) {}
+function t(k, vars){ var s = (T[lang][k] != null) ? T[lang][k] : k; if (vars) for (var v in vars) s = s.split("{"+v+"}").join(vars[v]); return s; }
+
+/* ---------- graph (data only, no drawing) ---------- */
+function buildGraph(d){
+  var ids = d.islands.map(function(i){ return i.id; });
+  var nodes = ["hub"].concat(ids), links = [];
+  d.rings.forEach(function(r){
+    if (r.kind === "ring") {
+      for (var i = 0; i < ids.length; i++) {
+        var a = ids[i], b = ids[(i+1) % ids.length];
+        links.push({id:r.id+":"+a+"-"+b, ring:r.id, mode:r.mode, from:a, to:b, minutes:r.minutes, capacity:r.capacity, status:"open"});
+      }
+    } else {
+      ids.forEach(function(a){ links.push({id:r.id+":"+a+"-hub", ring:r.id, mode:r.mode, from:a, to:"hub", minutes:r.minutes, capacity:r.capacity, status:"open"}); });
+    }
+  });
+  return {nodes:nodes, links:links};
+}
+function connectedWithout(g, skipId){
+  var adj = {}; g.nodes.forEach(function(n){ adj[n] = []; });
+  g.links.forEach(function(l){ if (l.id === skipId || l.status !== "open") return; adj[l.from].push(l.to); adj[l.to].push(l.from); });
+  var seen = {hub:true}, q = ["hub"], count = 1;
+  while (q.length) { var n = q.shift(); adj[n].forEach(function(m){ if (!seen[m]) { seen[m] = true; count++; q.push(m); } }); }
+  return count === g.nodes.length;
+}
+var FIELDS = ["name","heritage","architecture","craft","food","ship","sea","gift","music"];
+function contentCount(isl){
+  var n = 0; FIELDS.forEach(function(k){ if (isl[k] && isl[k].ar && isl[k].en) n++; });
+  ["name","role","greet"].forEach(function(k){ if (isl.host && isl.host[k] && isl.host[k].ar && isl.host[k].en) n++; });
+  if (isl.tune && isl.tune.notes && isl.tune.notes.length) n++;
+  return n;
+}
+function selfCheck(){
+  var g = GRAPH, isolating = g.links.filter(function(l){ return !connectedWithout(g, l.id); }).map(function(l){ return l.id; });
+  var counts = {}; DATA.islands.forEach(function(i){ counts[i.id] = contentCount(i) + linksOf(i.id).length; });
+  return {links:g.links.length, isolating:isolating, contentPerIsland:counts};
+}
+var GRAPH = buildGraph(DATA);
+function linksOf(id){ return GRAPH.links.filter(function(l){ return l.from === id || l.to === id; }); }
+function islandById(id){ for (var i = 0; i < DATA.islands.length; i++) if (DATA.islands[i].id === id) return DATA.islands[i]; return null; }
+function nodeName(id){ return id === "hub" ? t("hubName") : islandById(id).name[lang]; }
+
+/* ---------- geometry ---------- */
+function ang(i){ return (-90 + i * 360 / N) * Math.PI / 180; }
+function polar(r, a){ return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; }
+function islandCenter(i){ return polar(G.islandRing, ang(i)); }
+function idx(id){ for (var i = 0; i < N; i++) if (DATA.islands[i].id === id) return i; return -1; }
+function f(n){ return Math.round(n * 10) / 10; }
+function islandPath(i){
+  var steps = 96, pts = [], p1 = i * 1.7, p2 = i * 2.9, p3 = i * .6, area = 0;
+  for (var k = 0; k < steps; k++) {
+    var a = k / steps * Math.PI * 2;
+    var r = 1 + .07 * Math.sin(3*a + p1) + .045 * Math.sin(5*a + p2) + .03 * Math.sin(2*a + p3);
+    pts.push([r * Math.cos(a), r * Math.sin(a)]);
+  }
+  for (var j = 0; j < steps; j++) { var A = pts[j], B = pts[(j+1) % steps]; area += A[0]*B[1] - B[0]*A[1]; }
+  var s = G.islandRadius * Math.sqrt(Math.PI / (Math.abs(area) / 2)); /* every island gets exactly the same area */
+  return "M" + pts.map(function(p){ return f(p[0]*s) + " " + f(p[1]*s); }).join("L") + "Z";
+}
+function arcPath(r, a1, a2){ var p = polar(r, a1), q = polar(r, a2); return "M"+f(p[0])+" "+f(p[1])+"A"+r+" "+r+" 0 0 1 "+f(q[0])+" "+f(q[1]); }
+function bridgeEnds(i){
+  var c1 = islandCenter(i), c2 = islandCenter((i+1) % N), dx = c2[0]-c1[0], dy = c2[1]-c1[1], d = Math.hypot(dx, dy), ux = dx/d, uy = dy/d, r = G.islandRadius * .93;
+  return [[c1[0]+ux*r, c1[1]+uy*r], [c2[0]-ux*r, c2[1]-uy*r]];
+}
+function linkPath(l){
+  var i = idx(l.from), j = l.to === "hub" ? -1 : idx(l.to);
+  if (l.ring === "sea") return arcPath(G.seaRing, ang(i), ang(j));
+  if (l.ring === "air") return arcPath(G.airRing, ang(i), ang(j));
+  if (l.ring === "land") { var e = bridgeEnds(i); return "M"+f(e[0][0])+" "+f(e[0][1])+"L"+f(e[1][0])+" "+f(e[1][1]); }
+  var p = polar(G.islandRing - G.islandRadius * .9, ang(i)), q = polar(G.hubRadius, ang(i));
+  return "M"+f(p[0])+" "+f(p[1])+"L"+f(q[0])+" "+f(q[1]);
+}
+
+/* ---------- drawing ---------- */
+function el(name, attrs, parent){
+  var e = document.createElementNS(NS, name);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+var svg = document.getElementById("map"), world = document.getElementById("world");
+var layers = {}, linkEls = {}, labelEls = [], boats = [], tripLayer, tokenLayer, fogG, stormShip, welcomeLayer, voyShip;
+function draw(){
+  world.textContent = "";
+  el("rect", {x:-2500, y:-2500, width:6000, height:6000, fill:"url(#seaGrad)"}, world);
+  el("rect", {x:-2500, y:-2500, width:6000, height:6000, fill:"url(#waves)"}, world);
+  el("rect", {x:-2500, y:-2500, width:6000, height:3000, fill:"url(#dawn)"}, world);
+  /* inner sea */
+  el("circle", {cx:CX, cy:CY, r:G.islandRing - 20, fill:"#bfe3dc", "fill-opacity":".28"}, world);
+  drawCompass(el("g", {transform:"translate(85 915)", opacity:".75", "aria-hidden":"true"}, world));
+
+  ["radial","air","sea","land"].forEach(function(id){ layers[id] = el("g", {"class":"layer ring-"+id}, world); });
+  GRAPH.links.forEach(function(l){
+    var g = layers[l.ring], d = linkPath(l), vis = [];
+    if (l.ring === "land") vis.push(el("path", {d:d, "class":"lnk land-deck"}, g));
+    vis.push(el("path", {d:d, "class":"lnk " + (l.ring === "radial" ? "radial" : l.ring)}, g));
+    var hit = el("path", {d:d, "class":"hit", tabindex:"0", role:"button", "data-hit":"link:"+l.id}, g);
+    linkEls[l.id] = {vis:vis, hit:hit};
+  });
+  tripLayer = el("g", {"class":"trip-layer", "aria-hidden":"true"}, world);
+  /* boats on the sea ring */
+  for (var b = 0; b < 3; b++) {
+    var bg = el("g", {"class":"boat", "aria-hidden":"true"}, layers.sea);
+    el("path", {d:"M-9 3 L9 3 L6 8 L-6 8 Z", fill:"#5b3a22"}, bg);
+    el("path", {d:"M0 2 L0 -14 L8 0 Z", fill:"#fbf3e2", stroke:"#c9a24a", "stroke-width":"1"}, bg);
+    boats.push({g:bg, a:b * 2 * Math.PI / 3});
+  }
+
+  var isleG = el("g", {}, world);
+  DATA.islands.forEach(function(isl, i){
+    var c = islandCenter(i), a = ang(i), deg = a * 180 / Math.PI;
+    var g = el("g", {"class":"island", tabindex:"0", role:"button", "data-hit":"island:"+isl.id, "data-id":isl.id}, isleG);
+    var body = el("g", {transform:"translate("+f(c[0])+" "+f(c[1])+") rotate("+f(deg)+")"}, g);
+    el("path", {d:islandPath(i), fill:isl.palette.accent, transform:"translate(3 4)", opacity:".35"}, body);
+    el("path", {d:islandPath(i), "class":"shape", fill:isl.palette.ground, stroke:isl.palette.deep}, body);
+    el("path", {d:islandPath(i), fill:"none", stroke:"#fbf3e2", "stroke-opacity":".5", transform:"scale(.86)", "stroke-width":"2", "stroke-dasharray":"2 6"}, body);
+    drawIslandDetail(el("g", {"class":"detail"}, body), isl);
+    drawScene(g, isl, i);
+    var station = el("g", {transform:"translate(-52 0)"}, body);
+    el("circle", {r:13, fill:"#fbf3e2", stroke:isl.palette.deep, "stroke-width":"3"}, station);
+    el("circle", {r:5, fill:isl.palette.accent}, station);
+    var lp = polar(G.islandRing + 22, a), lq = polar(G.islandRing + 86, a);
+    labelEls.push({el:el("text", {x:f(lp[0]), y:f(lp[1]), "class":"lbl far-only", "font-size":"36"}, g), id:isl.id});
+    labelEls.push({el:el("text", {x:f(lq[0]), y:f(lq[1]), "class":"lbl detail", "font-size":"15"}, g), id:isl.id});
+    var sp = polar(G.islandRing - 52, a);
+    labelEls.push({el:el("text", {x:f(sp[0]), y:f(sp[1] + 22), "class":"lbl lbl-s detail"}, g), key:"station"});
+  });
+  var hub = el("g", {"class":"hub", tabindex:"0", role:"button", "data-hit":"hub:hub"}, world);
+  el("circle", {cx:CX, cy:CY, r:G.hubRadius, "class":"isle", fill:"#e7cf9b", stroke:"#8a5a2b", "stroke-width":"3", "vector-effect":"non-scaling-stroke"}, hub);
+  for (var k = 0; k < N; k++) { var p = polar(G.hubRadius - 8, ang(k)); el("circle", {cx:f(p[0]), cy:f(p[1]), r:4, fill:"#8a5a2b"}, hub); }
+  el("path", {d:"M"+(CX-8)+" "+(CY+18)+"L"+(CX-5)+" "+(CY-16)+"L"+(CX+5)+" "+(CY-16)+"L"+(CX+8)+" "+(CY+18)+"Z", fill:"#fbf3e2", stroke:"#8a5a2b", "stroke-width":"2"}, hub);
+  el("circle", {cx:CX, cy:CY-20, r:6, fill:"#ffd76a"}, hub);
+  labelEls.push({el:el("text", {x:CX, y:CY + G.hubRadius + 22, "class":"lbl", "font-size":"24"}, hub), key:"hubName"});
+  var defs = svg.querySelector("defs");
+  if (!document.getElementById("fogMask")) {
+    var hg = el("radialGradient", {id:"holeGrad"}, defs);
+    el("stop", {offset:"0", "stop-color":"#000"}, hg); el("stop", {offset:".55", "stop-color":"#000"}, hg); el("stop", {offset:"1", "stop-color":"#fff"}, hg);
+    var m = el("mask", {id:"fogMask", maskUnits:"userSpaceOnUse", x:"-2500", y:"-2500", width:"6000", height:"6000"}, defs);
+    el("rect", {x:-2500, y:-2500, width:6000, height:6000, fill:"#fff"}, m);
+    el("circle", {id:"fogHole", cx:CX, cy:CY, r:78, fill:"url(#holeGrad)"}, m);
+  }
+  tokenLayer = el("g", {"class":"token-layer", "aria-hidden":"true"}, world);
+  fogG = el("g", {"class":"fog off", "aria-hidden":"true"}, world);
+  el("rect", {x:-2500, y:-2500, width:6000, height:6000, fill:"#7d8f99", "fill-opacity":".94", mask:"url(#fogMask)"}, fogG);
+  stormShip = el("g", {"class":"off", "aria-hidden":"true"}, world);
+  el("circle", {r:16, fill:"#fbf3e2", "fill-opacity":".35"}, stormShip);
+  var sb = el("g", {"class":"hull"}, stormShip);
+  el("path", {d:"M0 -14 L7 8 L0 5 L-7 8 Z", fill:"#5b3a22", stroke:"#fbf3e2", "stroke-width":"1.5"}, sb);
+  el("path", {d:"M0 -10 L0 3 M-5 -3 L5 -3", stroke:"#fbf3e2", "stroke-width":"1.5"}, sb);
+  welcomeLayer = el("g", {"class":"welcome", "aria-hidden":"true"}, world);
+  voyShip = el("g", {"class":"off", "aria-hidden":"true"}, world);
+  var vb = el("g", {transform:"scale(2.2)"}, voyShip);
+  el("path", {d:"M-16 4 L16 4 L11 11 L-11 11 Z", fill:"#6b4426", stroke:"#3b2f24", "stroke-width":"1"}, vb);
+  el("path", {d:"M-4 4 L-4 -20 M6 4 L6 -16", stroke:"#3b2f24", "stroke-width":"1.4"}, vb);
+  el("path", {d:"M-12 -18 L3 -18 L3 1 L-12 1 Z", fill:"#fbf3e2", stroke:"#a33636", "stroke-width":"1"}, vb);
+  el("path", {d:"M-10 -12 L-7 -15 L-4 -12 L-1 -15 L2 -12 M-10 -6 L-7 -9 L-4 -6 L-1 -9 L2 -6", stroke:"#a33636", "stroke-width":".8", fill:"none"}, vb);
+  el("path", {d:"M2 -14 L14 1 L4 1 Z", fill:"#fbf3e2", stroke:"#a33636", "stroke-width":"1"}, vb);
+  el("circle", {cx:15, cy:4, r:2.2, fill:"#5f6b2e"}, vb);
+  drawMini();
+}
+function drawIslandDetail(g, isl){
+  /* local frame: +x points away from the Mother Port, -x toward it */
+  el("path", {d:"M-60 0 L-112 0", stroke:"#6b4a2b", "stroke-width":"7"}, g);           /* pier toward the inner sea */
+  el("path", {d:"M-104 -8 L-104 8 M-94 -8 L-94 8", stroke:"#6b4a2b", "stroke-width":"3"}, g);
+  el("path", {d:"M-52 0 L-40 -86 M-52 0 L-40 86", stroke:"#3b2f24", "stroke-width":"3", "stroke-dasharray":"2 4", fill:"none"}, g); /* rails to both bridges */
+  el("rect", {x:-2, y:-70, width:58, height:12, rx:2, fill:"#6f6a60"}, g);               /* airstrip */
+  el("path", {d:"M3 -64 L51 -64", stroke:"#fbf3e2", "stroke-width":"1.5", "stroke-dasharray":"5 4"}, g);
+  el("path", {d:"M-40 -86 Q-10 -30 30 -18 M-40 86 Q0 60 38 40", stroke:"#e9dcc0", "stroke-width":"4", fill:"none", "stroke-linecap":"round"}, g); /* lanes */
+}
+function toW(i, lx, ly){ var a = ang(i), c = islandCenter(i); return [c[0] + lx*Math.cos(a) - ly*Math.sin(a), c[1] + lx*Math.sin(a) + ly*Math.cos(a)]; }
+function at(parent, pt, cls){ return el("g", {transform:"translate("+f(pt[0])+" "+f(pt[1])+")", "class":cls || ""}, parent); }
+function drawScene(g, isl, i){
+  var P = isl.palette, sc = el("g", {"class":"detail scene", "aria-hidden":"false"}, g);
+  drawLandmark(at(sc, toW(i, 30, -24)), isl.id, P);
+  drawShip(at(sc, toW(i, -124, 28)), isl.sail, P);
+  var w = at(sc, toW(i, 38, 38)), wp = toW(i, 38, 38);
+  el("rect", {x:-11, y:-6, width:22, height:14, fill:"#8b6a45", stroke:"#3b2f24", "stroke-width":"1.2"}, w);
+  el("path", {d:"M-13 -6 L0 -15 L13 -6 Z", fill:P.deep}, w);
+  el("path", {d:"M-7 0 Q0 7 7 0 M-4 1.5 L-4 5 M0 2.5 L0 6.5 M4 1.5 L4 5", stroke:"#fbf3e2", "stroke-width":"1.4", fill:"none"}, w);
+  labelEls.push({el:el("text", {x:f(wp[0]), y:f(wp[1] + 17), "class":"lbl lbl-s closeonly", "font-size":"8"}, sc), key:"workshop"});
+  var hp = toW(i, -16, 44), h = el("g", {"class":"host-hit", tabindex:"0", role:"button", "data-hit":"host:"+isl.id, transform:"translate("+f(hp[0])+" "+f(hp[1])+")"}, sc);
+  el("circle", {r:17, "class":"hring", fill:"#fbf3e2", "fill-opacity":".55", stroke:P.deep, "stroke-width":"1.5"}, h);
+  drawPerson(h, P, 1);
+  labelEls.push({el:el("text", {x:f(hp[0]), y:f(hp[1] + 26), "class":"lbl lbl-s closeonly", "font-size":"8"}, sc), host:isl.id});
+}
+function drawPerson(g, P, k){
+  el("path", {d:"M"+(-8*k)+" "+(12*k)+" Q"+(-8*k)+" "+(-4*k)+" 0 "+(-4*k)+" Q"+(8*k)+" "+(-4*k)+" "+(8*k)+" "+(12*k)+" Z", fill:P.accent, stroke:P.deep, "stroke-width":"1.2"}, g);
+  el("circle", {cy:-10*k, r:5.5*k, fill:"#d9b48c", stroke:P.deep, "stroke-width":"1.2"}, g);
+}
+function drawShip(g, sail, P){
+  if (sail === "none") {
+    el("path", {d:"M-18 4 Q0 13 18 4 Q0 8 -18 4 Z", fill:"#7a4f2e", stroke:"#3b2f24", "stroke-width":"1"}, g);
+    el("circle", {cx:-4, cy:1, r:2.5, fill:P.accent}, g); el("circle", {cx:6, cy:1, r:2.5, fill:P.accent}, g);
+    el("path", {d:"M8 -2 L13 9", stroke:"#3b2f24", "stroke-width":"1.2"}, g); return;
+  }
+  el("path", {d:"M-16 4 L16 4 L11 11 L-11 11 Z", fill:"#6b4426", stroke:"#3b2f24", "stroke-width":"1"}, g);
+  if (sail === "square") { el("path", {d:"M0 4 L0 -20", stroke:"#3b2f24", "stroke-width":"1.5"}, g); el("rect", {x:-8, y:-18, width:16, height:14, fill:"#fbf3e2", stroke:P.deep, "stroke-width":"1"}, g); }
+  else if (sail === "square3") { [-9, 0, 9].forEach(function(x, k){ el("path", {d:"M"+x+" 4 L"+x+" "+(-18 - (k===1?4:0)), stroke:"#3b2f24", "stroke-width":"1.2"}, g); el("rect", {x:x-4, y:-16-(k===1?4:0), width:8, height:6, fill:"#fbf3e2", stroke:P.deep, "stroke-width":".8"}, g); el("rect", {x:x-4, y:-8-(k===1?2:0), width:8, height:7, fill:"#fbf3e2", stroke:P.deep, "stroke-width":".8"}, g); }); }
+  else if (sail === "lateen") { el("path", {d:"M-2 4 L-2 -14", stroke:"#3b2f24", "stroke-width":"1.3"}, g); el("path", {d:"M-12 -16 L12 2 L-2 2 Z", fill:"#fbf3e2", stroke:P.deep, "stroke-width":"1"}, g); el("path", {d:"M6 4 L6 -6", stroke:"#3b2f24", "stroke-width":"1"}, g); el("path", {d:"M1 -8 L12 2 L5 2 Z", fill:"#fbf3e2", stroke:P.deep, "stroke-width":".8"}, g); }
+  else if (sail === "battened") { el("path", {d:"M0 4 L0 -22", stroke:"#3b2f24", "stroke-width":"1.5"}, g); el("path", {d:"M-9 -20 L8 -20 L10 2 L-9 2 Z", fill:P.accent, stroke:"#3b2f24", "stroke-width":"1"}, g); [-15,-10,-5].forEach(function(y){ el("path", {d:"M-9 "+y+" L9 "+y, stroke:"#f3d9a6", "stroke-width":"1"}, g); }); }
+}
+function drawLandmark(g, id, P){
+  var wood = "#8b6a45", stone = "#e4d6b8", ink = "#3b2f24", sw = {"stroke":ink, "stroke-width":"1.2"};
+  function e(n, a){ for (var k in sw) if (!(k in a)) a[k] = sw[k]; return el(n, a, g); }
+  if (id === "japan") { e("rect", {x:-14, y:0, width:28, height:16, fill:wood}); e("path", {d:"M-24 2 Q0 -4 24 2 L16 -9 L-16 -9 Z", fill:P.accent}); e("path", {d:"M-4 16 L-4 6 L4 6 L4 16", fill:"#f3e6c8"}); }
+  else if (id === "russia") { e("rect", {x:-11, y:-2, width:22, height:20, fill:wood}); e("path", {d:"M-14 -2 L0 -12 L14 -2 Z", fill:P.accent}); e("rect", {x:-4, y:-22, width:8, height:12, fill:wood}); e("path", {d:"M-6 -22 Q-7 -30 0 -36 Q7 -30 6 -22 Z", fill:P.deep}); e("rect", {x:-3, y:8, width:6, height:10, fill:"#f3e6c8"}); }
+  else if (id === "america") { e("rect", {x:-15, y:-2, width:30, height:18, fill:"#d9c3a0"}); e("path", {d:"M-18 -2 L0 -16 L18 -2 Z", fill:P.deep}); e("path", {d:"M-15 6 L15 6", fill:"none"}); [-12,-4,4,12].forEach(function(x){ e("path", {d:"M"+x+" 6 L"+x+" 16", fill:"none"}); }); e("path", {d:"M-17 6 L17 6 L17 4 L-17 4 Z", fill:P.accent}); }
+  else if (id === "china") { e("rect", {x:-11, y:2, width:22, height:14, fill:"#e8d7b5"}); e("path", {d:"M-21 3 Q-14 0 -12 -3 L12 -3 Q14 0 21 3 Z", fill:P.accent}); e("rect", {x:-7, y:-12, width:14, height:9, fill:"#e8d7b5"}); e("path", {d:"M-15 -11 Q-9 -13 -8 -16 L8 -16 Q9 -13 15 -11 Z", fill:P.accent}); [-7,7].forEach(function(x){ e("path", {d:"M"+x+" 4 L"+x+" 16", fill:"none", stroke:P.deep, "stroke-width":"2"}); }); }
+  else if (id === "algeria") { [[-19,-2,14,20],[-7,-10,14,28],[5,0,15,18]].forEach(function(r){ e("rect", {x:r[0], y:r[1], width:r[2], height:r[3], fill:"#fbfaf4"}); }); e("path", {d:"M-3 18 L-3 10 Q0 6 3 10 L3 18", fill:P.accent}); e("rect", {x:9, y:4, width:4, height:4, fill:P.accent, stroke:"none"}); e("rect", {x:-15, y:3, width:4, height:4, fill:P.deep, stroke:"none"}); }
+  else if (id === "britain") { e("path", {d:"M-18 16 L-18 -2 L-10 -8 L10 -8 L18 -2 L18 16 Z", fill:"#efe4cc"}); [-10,0,10].forEach(function(x){ e("path", {d:"M"+x+" -8 L"+x+" 16", fill:"none", stroke:wood, "stroke-width":"2"}); }); e("path", {d:"M-18 4 L18 4", fill:"none", stroke:wood, "stroke-width":"2"}); e("path", {d:"M-21 -1 L-11 -12 L11 -12 L21 -1 L10 -7 L-10 -7 Z", fill:"#c7a24f"}); }
+  else if (id === "palestine") { e("rect", {x:-16, y:0, width:22, height:16, fill:stone}); e("path", {d:"M-12 0 A7 7 0 0 1 2 0 Z", fill:stone}); e("path", {d:"M-8 16 L-8 9 Q-5 5 -2 9 L-2 16", fill:P.deep}); e("path", {d:"M13 16 L13 4", fill:"none", stroke:"#6b4a2b", "stroke-width":"2.5"}); e("circle", {cx:13, cy:-1, r:8, fill:P.accent}); e("circle", {cx:9, cy:-4, r:1.6, fill:"#2f3518", stroke:"none"}); e("circle", {cx:16, cy:1, r:1.6, fill:"#2f3518", stroke:"none"}); }
+}
+function drawCompass(g){
+  el("circle", {r:46, fill:"#fbf3e2", "fill-opacity":".5", stroke:"#c9a24a", "stroke-width":"3"}, g);
+  el("path", {d:"M0 -42 L8 0 L0 42 L-8 0 Z", fill:"#5b3a22"}, g);
+  el("path", {d:"M-42 0 L0 8 L42 0 L0 -8 Z", fill:"#c9a24a"}, g);
+  el("circle", {r:5, fill:"#fbf3e2"}, g);
+}
+var mini = document.getElementById("mini"), miniView;
+function drawMini(){
+  mini.textContent = "";
+  el("circle", {cx:CX, cy:CY, r:G.seaRing, fill:"none", stroke:"#cfe7ea", "stroke-width":"14", "stroke-dasharray":"30 20"}, mini);
+  el("circle", {cx:CX, cy:CY, r:G.hubRadius + 10, fill:"#e7cf9b"}, mini);
+  DATA.islands.forEach(function(isl, i){ var c = islandCenter(i); el("circle", {cx:f(c[0]), cy:f(c[1]), r:G.islandRadius, fill:isl.palette.ground, stroke:isl.palette.deep, "stroke-width":"10"}, mini); });
+  miniView = el("rect", {fill:"#ffd76a", "fill-opacity":".18", stroke:"#ffd76a", "stroke-width":"22", rx:"20"}, mini);
+}
+
+/* ---------- camera ---------- */
+var W = 0, H = 0, cam = {x:CX, y:CY, s:1}, anim = null;
+var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {matches:false};
+function measure(){ W = svg.clientWidth || window.innerWidth; H = svg.clientHeight || (window.innerHeight - 56); }
+function fitScale(){ return Math.min(W, H) / 1000 * 0.98; }
+function clampCam(c){
+  var fs = fitScale(); c.s = Math.max(fs * .8, Math.min(fs * 10, c.s));
+  c.x = Math.max(0, Math.min(1000, c.x)); c.y = Math.max(0, Math.min(1000, c.y)); return c;
+}
+function apply(){
+  world.setAttribute("transform", "translate("+f(W/2)+" "+f(H/2)+") scale("+cam.s.toFixed(4)+") translate("+f(-cam.x)+" "+f(-cam.y)+")");
+  world.classList.toggle("near", cam.s > fitScale() * 2.2);
+  world.classList.toggle("close", cam.s > fitScale() * 4.5);
+  var vw = W / cam.s, vh = H / cam.s;
+  miniView.setAttribute("x", f(cam.x - vw/2)); miniView.setAttribute("y", f(cam.y - vh/2));
+  miniView.setAttribute("width", f(vw)); miniView.setAttribute("height", f(vh));
+}
+function animateTo(target, ms){
+  target = clampCam({x:target.x, y:target.y, s:target.s});
+  if (anim) cancelAnimationFrame(anim.raf);
+  if (reduce.matches || !ms) { cam = target; apply(); return; }
+  var from = {x:cam.x, y:cam.y, s:cam.s}, t0 = performance.now();
+  anim = {raf:0};
+  (function step(now){
+    var k = Math.min(1, (now - t0) / ms), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+    var ls = Math.log(from.s) + (Math.log(target.s) - Math.log(from.s)) * e;
+    cam = {x:from.x + (target.x - from.x) * e, y:from.y + (target.y - from.y) * e, s:Math.exp(ls)}; apply();
+    if (k < 1) anim.raf = requestAnimationFrame(step); else anim = null;
+  })(t0);
+}
+function zoomAround(px, py, factor){
+  var wx = cam.x + (px - W/2) / cam.s, wy = cam.y + (py - H/2) / cam.s;
+  var ns = clampCam({x:0, y:0, s:cam.s * factor}).s;
+  cam = clampCam({x:wx - (px - W/2) / ns, y:wy - (py - H/2) / ns, s:ns}); apply();
+}
+function fitAll(ms){ animateTo({x:CX, y:CY, s:fitScale()}, ms == null ? 450 : ms); }
+
+/* ---------- input ---------- */
+var ptrs = {}, down = null, pinch = null, hint = document.getElementById("hint");
+function hideHint(){ hint.classList.add("gone"); }
+function local(e){ var r = svg.getBoundingClientRect(); return [e.clientX - (r.left || 0), e.clientY - (r.top || 0)]; }
+svg.addEventListener("pointerdown", function(e){
+  var p = local(e); ptrs[e.pointerId] = p; hideHint();
+  if (anim) { cancelAnimationFrame(anim.raf); anim = null; }
+  var ids = Object.keys(ptrs);
+  if (ids.length === 1) {
+    var tgt = e.target && e.target.closest ? e.target.closest("[data-hit]") : null;
+    down = {x:p[0], y:p[1], t:Date.now(), hit:tgt ? tgt.getAttribute("data-hit") : null, moved:0};
+    try { svg.setPointerCapture(e.pointerId); } catch(err) {}
+  } else if (ids.length === 2) {
+    var a = ptrs[ids[0]], b = ptrs[ids[1]];
+    pinch = {d:Math.hypot(a[0]-b[0], a[1]-b[1]) || 1}; if (down) down.moved = 99;
+  }
+});
+svg.addEventListener("pointermove", function(e){
+  if (!ptrs[e.pointerId]) return;
+  var p = local(e), prev = ptrs[e.pointerId]; ptrs[e.pointerId] = p;
+  var ids = Object.keys(ptrs);
+  if (ids.length === 1 && down) {
+    down.moved += Math.hypot(p[0]-prev[0], p[1]-prev[1]);
+    if (down.moved > 6) { cam = clampCam({x:cam.x - (p[0]-prev[0]) / cam.s, y:cam.y - (p[1]-prev[1]) / cam.s, s:cam.s}); apply(); }
+  } else if (ids.length >= 2 && pinch) {
+    var a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a[0]-b[0], a[1]-b[1]) || 1;
+    zoomAround((a[0]+b[0])/2, (a[1]+b[1])/2, d / pinch.d); pinch.d = d;
+  }
+});
+function endPtr(e){
+  if (!ptrs[e.pointerId]) return;
+  delete ptrs[e.pointerId];
+  var left = Object.keys(ptrs).length;
+  if (left === 0) {
+    if (down && down.moved <= 6 && Date.now() - down.t < 600) tap(down.hit);
+    down = null; pinch = null;
+  } else if (left === 1) { pinch = null; }
+}
+svg.addEventListener("pointerup", endPtr);
+svg.addEventListener("pointercancel", function(e){ delete ptrs[e.pointerId]; down = null; pinch = null; });
+svg.addEventListener("wheel", function(e){
+  e.preventDefault(); hideHint(); var p = local(e);
+  zoomAround(p[0], p[1], Math.exp(-e.deltaY * (e.deltaMode === 1 ? .05 : .0015)));
+}, {passive:false});
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+svg.addEventListener("keydown", function(e){
+  var tgt = e.target.closest ? e.target.closest("[data-hit]") : null;
+  if (tgt && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tap(tgt.getAttribute("data-hit")); }
+});
+function tap(hit){
+  if (!hit || storm || voyage) return;
+  var parts = hit.split(":"), kind = parts[0], id = parts.slice(1).join(":");
+  if (kind === "island") openIsland(id);
+  else if (kind === "hub") openHub();
+  else if (kind === "link") openLink(id);
+  else if (kind === "host") openHost(id);
+}
+document.getElementById("zin").addEventListener("click", function(){ hideHint(); animateTo({x:cam.x, y:cam.y, s:cam.s * 1.6}, 250); });
+document.getElementById("zout").addEventListener("click", function(){ hideHint(); animateTo({x:cam.x, y:cam.y, s:cam.s / 1.6}, 250); });
+function miniGo(e){
+  var r = mini.getBoundingClientRect(), w = r.width || 108, h = r.height || 108;
+  animateTo({x:(e.clientX - (r.left || 0)) / w * 1000, y:(e.clientY - (r.top || 0)) / h * 1000, s:Math.max(cam.s, fitScale() * 2)}, 400);
+}
+mini.addEventListener("click", function(e){ hideHint(); miniGo(e); });
+mini.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fitAll(); } });
+
+/* ---------- card ---------- */
+var card = document.getElementById("card"), current = null, sel = null;
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function fmtMin(m){ var h = Math.floor(m / 60), r = m % 60; return h ? (h + " " + t("h") + (r ? " " + r + " " + t("m") : "")) : (r + " " + t("m")); }
+function ringColor(id){ for (var i = 0; i < DATA.rings.length; i++) if (DATA.rings[i].id === id) return DATA.rings[i].color; return "#000"; }
+function otherEnd(l, id){ return l.from === id ? l.to : l.from; }
+function routeList(id){
+  return '<ul class="routes">' + linksOf(id).map(function(l){
+    var via = l.ring === "radial" ? t("ring_radial") : t("mode_" + l.mode);
+    return '<li><button type="button" class="route" data-link="'+esc(l.id)+'"><i style="border-color:'+ringColor(l.ring)+';'+(l.ring==="air"?"border-top-style:dashed":"")+'"></i>'
+      + esc(via) + ' · ' + esc(nodeName(otherEnd(l, id))) + '<span class="t">' + esc(fmtMin(l.minutes)) + '</span></button></li>';
+  }).join("") + "</ul>";
+}
+function head(title, color){
+  return '<div class="card-head">' + (color ? '<span class="swatch" style="background:'+color+'"></span>' : "")
+    + '<h2 id="cardTitle">' + esc(title) + '</h2><button type="button" class="close" aria-label="'+esc(t("close"))+'">✕</button></div>';
+}
+function showCard(state, html, push){
+  card.innerHTML = html; card.hidden = false; current = state;
+  var c = card.querySelector(".close"); if (c) c.focus({preventScroll:true});
+}
+function setSel(node){ if (sel) sel.classList.remove("sel"); sel = node; if (sel) sel.classList.add("sel"); }
+function clearHL(){ Object.keys(linkEls).forEach(function(k){ linkEls[k].vis.forEach(function(v){ v.classList.remove("hl"); }); }); }
+function focusTarget(x, y, s){
+  /* keep the chosen place visible beside or above the card */
+  var wide = W >= 700, tx = x, ty = y;
+  if (wide) { var pw = 380, dir = document.documentElement.dir === "rtl" ? 1 : -1; tx = x + dir * (pw / 2) / s; }
+  else { var ch = Math.min(card.offsetHeight || H * .54, H * .54); ty = y + (ch / 2) / s; }
+  animateTo({x:tx, y:ty, s:s}, 550);
+}
+function hostSvg(P){
+  return '<svg viewBox="-12 -18 24 32" aria-hidden="true"><path d="M-8 12 Q-8 -4 0 -4 Q8 -4 8 12 Z" fill="'+P.accent+'" stroke="'+P.deep+'" stroke-width="1.2"/><circle cy="-10" r="5.5" fill="#d9b48c" stroke="'+P.deep+'" stroke-width="1.2"/></svg>';
+}
+function row(k, v){ return "<dt>"+esc(t(k))+"</dt><dd>"+esc(v)+"</dd>"; }
+function playLabel(id){ return !audioOK() ? t("noSound") : (playing && playing.id === id ? t("stop") : t("play")); }
+function openIsland(id, push, still){
+  var isl = islandById(id), i = idx(id); if (!isl) return;
+  clearHL(); if (playing && playing.id !== id) stopTune();
+  showCard({type:"island", id:id}, head(isl.name[lang], isl.palette.ground)
+    + '<div class="hostrow">' + hostSvg(isl.palette) + '<div><span class="role">'+esc(t("host"))+'</span><b>'+esc(isl.host.name[lang])+'</b><span class="role">'+esc(isl.host.role[lang])+'</span><q>'+esc(isl.host.greet[lang])+'</q></div></div>'
+    + "<dl>" + row("heritage", isl.heritage[lang]) + row("architecture", isl.architecture[lang]) + row("craft", isl.craft[lang])
+    + row("food", isl.food[lang]) + row("ship", isl.ship[lang]) + row("sea", isl.sea[lang]) + row("gift", isl.gift[lang])
+    + row("music", isl.music[lang]) + "</dl>"
+    + '<div class="acts"><button type="button" class="act play" data-tune="'+esc(id)+'"'+(audioOK() ? "" : " disabled")+' aria-pressed="'+(!!(playing && playing.id === id))+'">'+esc(playLabel(id))+'</button>'
+    + '<button type="button" class="act light city" data-city="'+esc(id)+'">'+esc(t("enterCity"))+'</button></div>'
+    + '<p class="note">'+esc(t("tuneNote"))+"</p>"
+    + "<dl>" + row("station", t("stationText")) + "<dt>"+esc(t("routes"))+"</dt></dl>" + routeList(id)
+    + '<p class="note">'+esc(t("nextNote"))+"</p>", push);
+  setSel(world.querySelector('[data-id="'+id+'"]'));
+  if (still) return;
+  var c = islandCenter(i), avail = W >= 700 ? Math.min(W - 400, H) : Math.min(W, H * .46);
+  focusTarget(c[0], c[1], avail / (G.islandRadius * 2.5));
+}
+function enterCity(id){
+  var i = idx(id), c = islandCenter(i), avail = W >= 700 ? Math.min(W - 400, H) : Math.min(W, H * .46);
+  focusTarget(c[0], c[1], avail / (G.islandRadius * 1.15));
+}
+function openHost(id, still){
+  var isl = islandById(id), i = idx(id); if (!isl) return;
+  clearHL();
+  showCard({type:"host", id:id}, head(isl.host.name[lang], isl.palette.accent)
+    + '<div class="hostrow">' + hostSvg(isl.palette) + '<div><b>'+esc(isl.host.role[lang])+'</b><span class="role">'+esc(t("fromIsland", {n:isl.name[lang]}))+'</span><q>'+esc(isl.host.greet[lang])+'</q></div></div>'
+    + "<dl>" + row("gift", isl.gift[lang]) + "</dl>"
+    + '<div class="acts"><button type="button" class="act light open-isl" data-isl="'+esc(id)+'">'+esc(t("openIsland"))+'</button></div>');
+  setSel(world.querySelector('[data-id="'+id+'"]'));
+  if (still) return;
+  var p = toW(i, -16, 44), avail = W >= 700 ? Math.min(W - 400, H) : Math.min(W, H * .46);
+  focusTarget(p[0], p[1], avail / (G.islandRadius * 1.15));
+}
+function openHub(push, still){
+  clearHL();
+  showCard({type:"hub"}, head(t("hubName"), "#e7cf9b")
+    + '<p class="msg"><b>'+esc(t("message"))+"</b></p>"
+    + '<p class="msg">'+esc(t("message2"))+"</p>"
+    + "<dl><dt>"+esc(t("hubWho"))+"</dt><dd>"+esc(t("hubText"))+"</dd></dl>"
+    + '<div class="acts"><button type="button" class="act openshop">'+esc(t("enterShop"))+"</button></div>"
+    + "<dl><dt>"+esc(t("routes"))+"</dt></dl>"
+    + routeList("hub"), push);
+  setSel(world.querySelector(".hub"));
+  if (still) return;
+  var avail = W >= 700 ? Math.min(W - 400, H) : Math.min(W, H * .46);
+  focusTarget(CX, CY, avail / (G.hubRadius * 5));
+}
+function openLink(id, push){
+  var l = null; GRAPH.links.forEach(function(x){ if (x.id === id) l = x; }); if (!l) return;
+  clearHL(); setSel(null);
+  linkEls[id].vis.forEach(function(v){ v.classList.add("hl"); });
+  var veh = l.ring === "radial" ? t("vehicle_radial") : t("vehicle_" + l.mode);
+  showCard({type:"link", id:id}, head(t("linkTitle", {a:nodeName(l.from), b:nodeName(l.to)}), ringColor(l.ring))
+    + "<dl><dt>"+esc(t("ring"))+"</dt><dd>"+esc(t("ring_"+l.ring))+" · "+esc(t("ringPlace_"+l.ring))+"</dd>"
+    + "<dt>"+esc(t("vehicles"))+"</dt><dd>"+esc(veh)+"</dd>"
+    + "<dt>"+esc(t("time"))+"</dt><dd>"+esc(fmtMin(l.minutes))+"</dd>"
+    + "<dt>"+esc(t("capacity"))+"</dt><dd>"+l.capacity+" "+esc(t("people"))+"</dd>"
+    + "<dt>"+esc(t("status"))+"</dt><dd>"+esc(t(l.status))+"</dd></dl>"
+    + '<div class="acts"><button type="button" class="act '+(l.status === "open" ? "danger" : "")+' cutbtn" data-cut="'+esc(id)+'">'+esc(t(l.status === "open" ? "cutBtn" : "reopenBtn"))+'</button></div>'
+    + (l.mode === "sea" ? navBlock(id) : "")
+    + '<p class="note">'+esc(t("linkNote"))+"</p>", push);
+}
+var navMode = {};
+function navBlock(id){
+  var m = navMode[id] || "modern";
+  return "<dl><dt>"+esc(t("navTitle"))+"</dt></dl>"
+    + '<div class="seg" role="group"><button type="button" class="navbtn" data-nav="manual" data-lid="'+esc(id)+'" aria-pressed="'+(m === "manual")+'">'+esc(t("manual"))+'</button>'
+    + '<button type="button" class="navbtn" data-nav="modern" data-lid="'+esc(id)+'" aria-pressed="'+(m === "modern")+'">'+esc(t("modern"))+"</button></div>"
+    + '<p class="inst">'+esc(t(m === "manual" ? "manualList" : "modernList"))+'</p><p class="note">'+esc(t("navNote"))+"</p>";
+}
+function closeCard(fromPop){
+  if (!current) return;
+  if (current.type === "storm" && storm) { endStorm(true); }
+  if (current.type === "voyage" && voyage) { skipVoyage(); return; }
+  var wasLink = current.type === "link";
+  current = null; card.hidden = true; card.innerHTML = ""; clearHL(); setSel(null); stopTune();
+  if (!wasLink) fitAll();
+}
+card.addEventListener("click", function(e){
+  if (e.target.closest(".close")) { closeCard(); return; }
+  var r = e.target.closest(".route"); if (r) { openLink(r.getAttribute("data-link"), false); return; }
+  var pl = e.target.closest(".play"); if (pl) { var tid = pl.getAttribute("data-tune"); if (playing && playing.id === tid) stopTune(); else playTune(tid); return; }
+  var cy = e.target.closest(".city"); if (cy) { enterCity(cy.getAttribute("data-city")); return; }
+  var oi = e.target.closest(".open-isl"); if (oi) { openIsland(oi.getAttribute("data-isl")); return; }
+  var cb = e.target.closest(".cutbtn"); if (cb) { toggleCut(cb.getAttribute("data-cut")); return; }
+  var nb = e.target.closest(".navbtn"); if (nb) { navMode[nb.getAttribute("data-lid")] = nb.getAttribute("data-nav"); openLink(nb.getAttribute("data-lid"), false); var f2 = card.querySelector('.navbtn[data-nav="'+nb.getAttribute("data-nav")+'"]'); if (f2) f2.focus({preventScroll:true}); return; }
+  var tb = e.target.closest(".tripbtn"); if (tb) { planTrip(); return; }
+  var os = e.target.closest(".openshop"); if (os) { openShop(); return; }
+  var vr = e.target.closest("[data-voy]"); if (vr) { if (vr.getAttribute("data-voy") === "restart") { resetShop(); openShop(); } else if (vr.getAttribute("data-voy") === "skip") skipVoyage(); else closeCard(); return; }
+  var ra = e.target.closest(".reopenall"); if (ra) { GRAPH.links.forEach(function(l){ setCut(l.id, false); }); recomputeTrips(); openTrips(); toast(t("reopenMsg")); return; }
+  var sa = e.target.closest("[data-storm]"); if (sa) { stormAction(sa.getAttribute("data-storm")); return; }
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && !shop.hidden) { closeShop(); return; }
+  if (e.key === "Escape" && current) { closeCard(); return; }
+  if (storm && !storm.done && !/SELECT|INPUT|TEXTAREA/.test((e.target && e.target.tagName) || "")) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); stormAction("left"); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stormAction("right"); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); stormAction("sail"); }
+  }
+});
+document.getElementById("back").addEventListener("click", function(){ if (!shop.hidden) closeShop(); else if (current) closeCard(); else fitAll(); });
+
+/* ---------- music: off until the player presses play ---------- */
+var actx = null, playing = null;
+function audioOK(){ return !!(window.AudioContext || window.webkitAudioContext); }
+function updatePlayBtn(){
+  var b = card.querySelector(".play"); if (!b) return;
+  var id = b.getAttribute("data-tune"); b.textContent = playLabel(id); b.setAttribute("aria-pressed", String(!!(playing && playing.id === id)));
+}
+function stopTune(){
+  if (!playing) return;
+  playing.nodes.forEach(function(n){ try { n.stop(); } catch(e) {} });
+  try { playing.master.disconnect(); } catch(e) {}
+  clearTimeout(playing.timer); playing = null; updatePlayBtn();
+}
+function playTune(id){
+  stopTune(); var isl = islandById(id); if (!isl || !audioOK()) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.resume) actx.resume();
+    var tune = isl.tune, sc = tune.scale, beat = 60 / tune.tempo, t0 = actx.currentTime + 0.06, start = t0, nodes = [];
+    var master = actx.createGain(); master.gain.value = tune.wave === "square" ? 0.07 : 0.16;
+    var lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600;
+    master.connect(lp); lp.connect(actx.destination);
+    tune.notes.forEach(function(n){
+      var deg = n[0], cents = sc[deg % sc.length] + 1200 * Math.floor(deg / sc.length);
+      var o = actx.createOscillator(), g = actx.createGain(), dur = n[1] * beat;
+      o.type = tune.wave; o.frequency.value = tune.base * Math.pow(2, cents / 1200);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(1, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + Math.max(0.18, dur * 0.95));
+      o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.02); nodes.push(o); t0 += dur;
+    });
+    playing = {id:id, nodes:nodes, master:master, timer:setTimeout(function(){ playing = null; updatePlayBtn(); }, (t0 - start) * 1000 + 200)};
+  } catch(e) { playing = null; }
+  updatePlayBtn();
+}
+
+/* ---------- routes: fastest path with a change time between vehicles ---------- */
+function prioById(id){ for (var i = 0; i < DATA.priorities.length; i++) if (DATA.priorities[i].id === id) return DATA.priorities[i]; return null; }
+function findRoute(from, to, prio){
+  var P = prioById(prio), best = {}, prev = {}, open = [{k:from + "|", node:from, ring:"", d:0}];
+  best[from + "|"] = 0;
+  while (open.length) {
+    open.sort(function(a, b){ return a.d - b.d; });
+    var cur = open.shift();
+    if (cur.d > best[cur.k]) continue;
+    if (cur.node === to) {
+      var legs = [], k = cur.k;
+      while (prev[k]) { legs.unshift(prev[k]); k = prev[k].k; }
+      return {from:from, to:to, prio:prio, total:cur.d, legs:legs};
+    }
+    GRAPH.links.forEach(function(l){
+      if (l.status !== "open" || P.rings.indexOf(l.ring) < 0 || (l.from !== cur.node && l.to !== cur.node)) return;
+      var nx = otherEnd(l, cur.node), ch = (cur.ring && cur.ring !== l.ring) ? P.change : 0, nd = cur.d + l.minutes + ch, nk = nx + "|" + l.ring;
+      if (best[nk] == null || nd < best[nk]) { best[nk] = nd; prev[nk] = {k:cur.k, link:l, change:ch, from:cur.node, to:nx}; open.push({k:nk, node:nx, ring:l.ring, d:nd}); }
+    });
+  }
+  return null;
+}
+function stationPt(id){ return id === "hub" ? [CX, CY] : polar(G.islandRing - 52, ang(idx(id))); }
+function legPts(leg){
+  var l = leg.link, pts = [];
+  if (l.ring === "sea" || l.ring === "air") {
+    var r = l.ring === "sea" ? G.seaRing : G.airRing, a1 = ang(idx(leg.from)), a2 = ang(idx(leg.to)), dl = a2 - a1;
+    while (dl > Math.PI) dl -= 2 * Math.PI; while (dl < -Math.PI) dl += 2 * Math.PI;
+    for (var k = 0; k <= 12; k++) pts.push(polar(r, a1 + dl * k / 12));
+  } else if (l.ring === "land") {
+    var e = bridgeEnds(idx(l.from)); pts = leg.from === l.from ? [e[0], e[1]] : [e[1], e[0]];
+  } else {
+    var isl = leg.from === "hub" ? leg.to : leg.from, p = polar(G.islandRing - G.islandRadius * .9, ang(idx(isl))), q = polar(G.hubRadius, ang(idx(isl)));
+    pts = leg.from === "hub" ? [q, p] : [p, q];
+  }
+  return pts;
+}
+function routePts(rt){
+  var pts = [stationPt(rt.from)];
+  rt.legs.forEach(function(leg){ pts = pts.concat(legPts(leg)); pts.push(stationPt(leg.to)); });
+  return pts;
+}
+var trips = [];
+function tripSig(rt){ return rt ? rt.legs.map(function(g){ return g.link.id; }).join(",") : "none"; }
+function recomputeTrips(){
+  var changed = 0, lost = 0;
+  trips.forEach(function(tr){
+    var rt = findRoute(tr.from, tr.to, tr.prio), sig = tripSig(rt);
+    if (tr.sig && sig !== tr.sig) { if (rt) changed++; else lost++; }
+    tr.route = rt; tr.sig = sig;
+  });
+  trips.sort(function(a, b){ return prioRank(a.prio) - prioRank(b.prio); });
+  drawTrips();
+  return {changed:changed, lost:lost};
+}
+function prioRank(id){ for (var i = 0; i < DATA.priorities.length; i++) if (DATA.priorities[i].id === id) return i; return 9; }
+function drawTrips(){
+  tripLayer.textContent = ""; tokenLayer.textContent = "";
+  trips.forEach(function(tr){
+    tr.line = null; tr.token = null; if (!tr.route) return;
+    var pts = routePts(tr.route), c = prioById(tr.prio).color, cum = [0];
+    for (var i = 1; i < pts.length; i++) cum.push(cum[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+    tr.pts = pts; tr.cum = cum; tr.prog = tr.prog || 0;
+    var ptsAttr = pts.map(function(p){ return f(p[0])+","+f(p[1]); }).join(" ");
+    el("polyline", {points:ptsAttr, "class":"trip casing", stroke:"#fbf3e2"}, tripLayer);
+    tr.line = el("polyline", {points:ptsAttr, "class":"trip", stroke:c, "stroke-dasharray":"12 7"}, tripLayer);
+    tr.token = el("circle", {r:8, fill:c, stroke:"#fbf3e2", "stroke-width":"2.5"}, tokenLayer);
+    placeToken(tr);
+  });
+}
+function placeToken(tr){
+  if (!tr.token) return;
+  var L = tr.cum[tr.cum.length - 1] || 1, d = (tr.prog % 1) * L, i = 1;
+  while (i < tr.cum.length - 1 && tr.cum[i] < d) i++;
+  var a = tr.pts[i-1], b = tr.pts[i], seg = (tr.cum[i] - tr.cum[i-1]) || 1, u = Math.min(1, Math.max(0, (d - tr.cum[i-1]) / seg));
+  tr.token.setAttribute("cx", f(a[0] + (b[0]-a[0]) * u)); tr.token.setAttribute("cy", f(a[1] + (b[1]-a[1]) * u));
+}
+function legText(g){ return t("leg_" + g.link.ring, {n:nodeName(g.to)}) + " · " + fmtMin(g.link.minutes) + (g.change ? " (" + t("legChange", {m:fmtMin(g.change)}) + ")" : ""); }
+function tripItem(tr){
+  var P = prioById(tr.prio), head2 = '<div class="tt"><span class="dot" style="background:'+P.color+'"></span>'
+    + esc((tr.mine ? t("yourTrip") + " · " : "") + t("prio_" + tr.prio) + ": " + nodeName(tr.from) + " " + t("arrow") + " " + nodeName(tr.to))
+    + '<span class="t">' + esc(tr.route ? fmtMin(tr.route.total) : t("noRoute")) + "</span></div>";
+  var legs = tr.route ? tr.route.legs.map(legText).join(" ← ".replace("←", t("arrow"))) : "";
+  return '<li data-trip="'+esc(tr.id)+'">' + head2 + (legs ? '<div class="legs">' + esc(legs) + "</div>" : "") + "</li>";
+}
+function placeOptions(sel){
+  var opts = DATA.islands.map(function(i){ return i.id; }).concat(["hub"]);
+  return opts.map(function(id){ return '<option value="'+id+'"'+(id === sel ? " selected" : "")+">"+esc(nodeName(id))+"</option>"; }).join("");
+}
+var plan = {from:"japan", to:"algeria", prio:"people"};
+function openTrips(still){
+  clearHL(); setSel(null);
+  var cutN = GRAPH.links.filter(function(l){ return l.status !== "open"; }).length;
+  showCard({type:"trips"}, head(t("trips"))
+    + '<p class="note" style="margin-top:0">'+esc(t("tripsIntro"))+"</p>"
+    + '<ul class="trips">' + trips.map(tripItem).join("") + "</ul>"
+    + "<dl><dt>"+esc(t("plan"))+"</dt></dl>"
+    + '<div class="form"><label>'+esc(t("from"))+'<select id="pfFrom">'+placeOptions(plan.from)+'</select></label>'
+    + '<label>'+esc(t("to"))+'<select id="pfTo">'+placeOptions(plan.to)+'</select></label>'
+    + '<label>'+esc(t("prio"))+'<select id="pfPrio">'+DATA.priorities.map(function(p){ return '<option value="'+p.id+'"'+(p.id === plan.prio ? " selected" : "")+">"+esc(t("prio_"+p.id))+"</option>"; }).join("")+"</select></label></div>"
+    + '<div class="acts"><button type="button" class="act tripbtn">'+esc(t("calc"))+"</button>"
+    + (cutN ? '<button type="button" class="act light reopenall">'+esc(t("reopenAll"))+"</button>" : "") + "</div>"
+    + (cutN ? '<p class="note">'+esc(t("cutCount", {n:cutN}))+"</p>" : "")
+    + '<p class="note">'+esc(t("cutRule"))+"</p>");
+  if (!still) fitAll();
+}
+function planTrip(){
+  var a = document.getElementById("pfFrom").value, b = document.getElementById("pfTo").value, pr = document.getElementById("pfPrio").value;
+  plan = {from:a, to:b, prio:pr};
+  if (a === b) { toast(t("same")); return; }
+  trips = trips.filter(function(tr){ return !tr.mine; });
+  trips.push({id:"mine", mine:true, prio:pr, from:a, to:b});
+  recomputeTrips(); openTrips(true);
+}
+function setCut(id, isCut){
+  GRAPH.links.forEach(function(l){ if (l.id === id) l.status = isCut ? "cut" : "open"; });
+  linkEls[id].vis.forEach(function(v){ v.classList.toggle("cut", isCut); });
+}
+function toggleCut(id){
+  var l = null; GRAPH.links.forEach(function(x){ if (x.id === id) l = x; }); if (!l) return;
+  var willCut = l.status === "open"; setCut(id, willCut);
+  var res = recomputeTrips();
+  if (willCut) toast((res.changed ? t("cutMsg", {n:res.changed}) : t("cutNone")) + (res.lost ? t("lostMsg", {n:res.lost}) : ""));
+  else toast(t("reopenMsg"));
+  openLink(id, false);
+  var cbf = card.querySelector(".cutbtn"); if (cbf) cbf.focus({preventScroll:true});
+}
+var toastTimer = 0;
+function toast(msg){ hint.textContent = msg; hint.classList.remove("gone"); clearTimeout(toastTimer); toastTimer = setTimeout(hideHint, 4500); }
+
+/* ---------- the storm: manual navigation only ---------- */
+var storm = null, STEP = 22;
+function bearingDeg(a, b){ var d = Math.atan2(b[0]-a[0], -(b[1]-a[1])) * 180 / Math.PI; return (Math.round(d) + 360) % 360; }
+function dirName(deg){ return t("dirs").split("|")[Math.round(((deg % 360) + 360) % 360 / 45) % 8]; }
+function startStorm(fromIdx){
+  stopTune(); clearHL(); setSel(null);
+  var fi = fromIdx == null ? Math.floor(Math.random() * N) : fromIdx, ti = (fi + 2) % N;
+  var start = toW(fi, -125, 0), target = toW(ti, -125, 0), b0 = bearingDeg(start, target);
+  storm = {fi:fi, ti:ti, pos:start.slice(), target:target, b0:b0, heading:Math.round(b0 / 15) * 15 % 360,
+    wind:{deg:Math.floor(Math.random() * 8) * 45, drift:6}, steps:0, starStep:-1, done:false, msg:null};
+  fogG.classList.remove("off"); stormShip.classList.remove("off");
+  legendState(); placeStormShip(); renderStorm(); followShip();
+}
+function endStorm(silent){
+  if (!storm) return;
+  storm = null; fogG.classList.add("off"); stormShip.classList.add("off"); legendState();
+  if (!silent) { closeCard(); toast(t("instrumentsBack")); }
+}
+function placeStormShip(){
+  stormShip.setAttribute("transform", "translate("+f(storm.pos[0])+" "+f(storm.pos[1])+")");
+  stormShip.querySelector(".hull").setAttribute("transform", "rotate("+storm.heading+") scale(1.3)");
+  var hole = document.getElementById("fogHole"); hole.setAttribute("cx", f(storm.pos[0])); hole.setAttribute("cy", f(storm.pos[1]));
+}
+function followShip(){ var avail = W >= 700 ? Math.min(W - 400, H) : Math.min(W, H * .42); focusTarget(storm.pos[0], storm.pos[1], avail / 230); }
+function stormSail(){
+  var s = storm, h = s.heading * Math.PI / 180, w = (s.wind.deg + 180) * Math.PI / 180, old = s.pos.slice();
+  s.pos = [s.pos[0] + STEP * Math.sin(h) + s.wind.drift * Math.sin(w), s.pos[1] - STEP * Math.cos(h) - s.wind.drift * Math.cos(w)];
+  s.steps++; s.msg = ["sailed", {h:s.heading}];
+  if (Math.hypot(s.pos[0]-s.target[0], s.pos[1]-s.target[1]) < 30) { s.done = true; s.msg = ["won", {b:"@" + s.ti, n:s.steps}]; return; }
+  for (var j = 0; j < N; j++) {
+    var c = islandCenter(j);
+    if (Math.hypot(s.pos[0]-c[0], s.pos[1]-c[1]) < G.islandRadius * .98) { s.pos = old; s.msg = ["coast", {n:"@" + j}]; return; }
+  }
+  if (Math.hypot(s.pos[0]-CX, s.pos[1]-CY) < G.hubRadius + 12) { s.pos = old; s.msg = ["hubNear"]; return; }
+  if (Math.hypot(s.pos[0]-CX, s.pos[1]-CY) > G.seaRing - 25) { s.pos = old; s.msg = ["tooFar"]; }
+}
+function coastDist(p){
+  var m = Math.hypot(p[0]-CX, p[1]-CY) - G.hubRadius;
+  for (var j = 0; j < N; j++) { var c = islandCenter(j); m = Math.min(m, Math.hypot(p[0]-c[0], p[1]-c[1]) - G.islandRadius); }
+  return m;
+}
+function stormAction(a){
+  if (a === "again") { startStorm(); return; }
+  if (a === "end") { endStorm(); return; }
+  if (!storm || storm.done) return;
+  var s = storm;
+  if (a === "left") { s.heading = (s.heading + 345) % 360; s.msg = ["turned", {h:s.heading}]; }
+  else if (a === "right") { s.heading = (s.heading + 15) % 360; s.msg = ["turned", {h:s.heading}]; }
+  else if (a === "sail") { stormSail(); followShip(); }
+  else if (a === "stars") {
+    if (s.steps > 0 && s.steps % 3 === 0 && s.starStep !== s.steps) {
+      s.starStep = s.steps;
+      s.msg = ["starsFix", {b:bearingDeg(s.pos, s.target), n:Math.max(1, Math.round(Math.hypot(s.pos[0]-s.target[0], s.pos[1]-s.target[1]) / STEP))}];
+    } else s.msg = ["starsHidden"];
+  }
+  else if (a === "lead") { var dd = coastDist(s.pos); s.msg = [dd < 25 ? "veryShoal" : dd < 60 ? "shoal" : "deep"]; }
+  placeStormShip(); renderStorm(a);
+}
+function msgText(m){
+  if (!m) return "";
+  var v = {}; for (var k in (m[1] || {})) { var x = m[1][k]; v[k] = (typeof x === "string" && x.charAt(0) === "@") ? DATA.islands[+x.slice(1)].name[lang] : x; }
+  return t(m[0], v);
+}
+function renderStorm(focusKey){
+  var s = storm, A = DATA.islands[s.fi].name[lang], B = DATA.islands[s.ti].name[lang];
+  var html = head(t("stormTitle"), "#7d8f99") + '<p class="note" style="margin-top:0">'+esc(t("stormIntro", {a:A, b:B}))+"</p>"
+    + '<p class="inst off">'+esc(t("modernOff"))+"</p>";
+  if (s.done) {
+    html += '<p class="log" role="status">'+esc(msgText(s.msg))+'</p><div class="acts"><button type="button" class="act" data-storm="again">'+esc(t("again"))+'</button><button type="button" class="act light" data-storm="end">'+esc(t("endStorm"))+"</button></div>";
+  } else {
+    html += '<div class="storm-grid"><div><b>'+esc(t("compass"))+'</b><span class="big">'+s.heading+'°</span> <svg width="22" height="22" viewBox="-11 -11 22 22" aria-hidden="true" style="vertical-align:middle"><circle r="10" fill="none" stroke="#c9a24a" stroke-width="1.5"/><path d="M0 -8 L3 3 L0 1 L-3 3 Z" fill="#5b3a22" transform="rotate('+s.heading+')"/></svg></div>'
+      + '<div><b>'+esc(t("chart"))+'</b>'+esc(t("chartText", {b:s.b0}))+"</div>"
+      + '<div><b>'+esc(t("wind"))+'</b>'+esc(t("windText", {d:dirName(s.wind.deg)}))+"</div>"
+      + '<div><b>'+esc(t("steps"))+'</b><span class="big">'+s.steps+"</span></div></div>"
+      + '<div class="helm"><button type="button" data-storm="left">'+esc(t("left"))+'</button><button type="button" data-storm="sail">'+esc(t("sailBtn"))+'</button><button type="button" data-storm="right">'+esc(t("right"))+"</button></div>"
+      + '<div class="tools"><button type="button" data-storm="stars">'+esc(t("stars"))+'</button><button type="button" data-storm="lead">'+esc(t("lead"))+"</button></div>"
+      + '<p class="log" role="status" aria-live="polite">'+esc(msgText(s.msg))+"</p>";
+  }
+  card.innerHTML = html; card.hidden = false; current = {type:"storm"};
+  var fb = focusKey ? card.querySelector('[data-storm="'+focusKey+'"]') : null;
+  (fb || card.querySelector(s.done ? '[data-storm="again"]' : '[data-storm="sail"]')).focus({preventScroll:true});
+}
+
+/* ---------- workshop, pirate puzzles and the final voyage ---------- */
+var shop = document.getElementById("shop"), fitted = {}, shopView = {tab:"outside", puzzle:null, pick:[], msg:null, solvedPart:null}, voyage = null;
+try { var sv = JSON.parse(localStorage.getItem("pf-fitted") || "{}"); if (sv && typeof sv === "object") DATA.parts.forEach(function(pt){ if (sv[pt.id] === true) fitted[pt.id] = true; }); } catch(e) {}
+function saveFitted(){ try { localStorage.setItem("pf-fitted", JSON.stringify(fitted)); } catch(e) {} }
+function partById(id){ for (var i = 0; i < DATA.parts.length; i++) if (DATA.parts[i].id === id) return DATA.parts[i]; return null; }
+function fittedCount(){ return DATA.parts.filter(function(pt){ return fitted[pt.id]; }).length; }
+function shipSvg(){
+  function g(id, inner){ return '<g class="'+(fitted[id] ? "" : "ghost")+'" data-part="'+id+'">'+inner+"</g>"; }
+  var pal = function(isl, k){ return islandById(isl).palette[k]; };
+  var out = '<svg class="shipview" viewBox="0 0 360 220" role="img" aria-label="'+esc(t("progress", {n:fittedCount()}))+'">';
+  out += g("mast", '<path d="M140 150 L140 28 M220 150 L220 44" stroke="'+pal("russia","deep")+'" stroke-width="6" stroke-linecap="round"/><path d="M118 40 L162 40 M200 56 L240 56" stroke="#5b3a22" stroke-width="3"/>');
+  out += g("sails", '<path d="M114 44 L166 44 Q184 86 166 128 L114 128 Q130 86 114 44 Z" fill="#fbf3e2" stroke="'+pal("palestine","deep")+'" stroke-width="2"/><path d="M198 60 L242 60 Q258 96 242 132 L198 132 Q212 96 198 60 Z" fill="#fbf3e2" stroke="'+pal("palestine","deep")+'" stroke-width="2"/>'
+    + '<path d="M124 70 l6 -6 l6 6 l6 -6 l6 6 l6 -6 M124 100 l6 -6 l6 6 l6 -6 l6 6 l6 -6 M206 86 l6 -6 l6 6 l6 -6 l6 6 M206 112 l6 -6 l6 6 l6 -6 l6 6" fill="none" stroke="'+pal("palestine","deep")+'" stroke-width="2"/>'
+    + '<g transform="translate(312 132)"><path d="M0 10 Q8 -2 24 0 Q16 4 14 10 Q6 16 0 10 Z" fill="#a8814a" stroke="#5b3a22"/><path d="M9 4 Q14 -12 26 -14 Q20 -4 15 6 Z" fill="#c49a5a" stroke="#5b3a22"/><circle cx="21" cy="1" r="1.2" fill="#3b2f24"/></g>');
+  out += g("solar", '<rect x="150" y="138" width="22" height="9" fill="#2f5f8a" stroke="#1f3b55"/><rect x="176" y="138" width="22" height="9" fill="#2f5f8a" stroke="#1f3b55"/><path d="M161 138 v9 M187 138 v9" stroke="#9cc3e6"/><path d="M262 30 l3 7 l7 1 l-5 5 l1 7 l-6 -4 l-6 4 l1 -7 l-5 -5 l7 -1 z" fill="#f2c94c"/>');
+  out += g("instruments", '<path d="M220 44 L220 22" stroke="#3b2f24" stroke-width="2"/><path d="M210 22 Q220 14 230 22" fill="none" stroke="'+pal("america","accent")+'" stroke-width="3"/><circle cx="220" cy="22" r="3" fill="'+pal("america","deep")+'"/>');
+  out += g("charts", '<rect x="96" y="134" width="40" height="16" fill="#efe4cc" stroke="#5b3a22"/><circle cx="106" cy="142" r="5" fill="#fbf3e2" stroke="'+pal("britain","deep")+'" stroke-width="1.5"/><path d="M106 142 l0 -3 M106 142 l2 1" stroke="#3b2f24"/><path d="M114 138 l18 0 M114 142 l14 0 M114 146 l16 0" stroke="'+pal("britain","accent")+'"/>');
+  out += g("hull", '<path d="M40 150 L320 150 Q306 186 270 190 L92 190 Q56 186 40 150 Z" fill="#8b5a2b" stroke="#3b2f24" stroke-width="2"/><path d="M48 160 L314 160 M58 172 L304 172 M72 182 L290 182" stroke="#6b4426" stroke-width="1.5"/>');
+  out += g("compass", '<path d="M110 152 L112 188 M160 152 L160 190 M210 152 L210 190 M260 152 L258 188" stroke="'+pal("china","accent")+'" stroke-width="3"/><circle cx="74" cy="140" r="8" fill="#fbf3e2" stroke="'+pal("china","accent")+'" stroke-width="2"/><path d="M74 134 L76 140 L74 146 L72 140 Z" fill="'+pal("china","accent")+'"/>');
+  if (shopView.solvedPart) {
+    out += '<g class="burst" transform="translate(180 90)">' + ["#d7263d","#2e8b57","#e39b2d","#3f8aa3","#a33636","#f2c94c","#6b4f9a","#5fb7d4","#ff7a1a","#2f5f8a","#e8452c","#4fc1c6"].map(function(c, k){
+      var a = k / 12 * Math.PI * 2; return '<circle r="6" fill="'+c+'" style="--dx:'+Math.round(Math.cos(a)*110)+'px;--dy:'+Math.round(Math.sin(a)*80)+'px"/>'; }).join("") + "</g>";
+  }
+  return out + "</svg>";
+}
+function insideSvg(){
+  var out = '<svg class="shipview" viewBox="0 0 360 160" role="img" aria-label="'+esc(t("inside"))+'"><path d="M20 30 L340 30 Q326 120 280 140 L80 140 Q34 120 20 30 Z" fill="#e9d7b5" stroke="#3b2f24" stroke-width="2"/>';
+  DATA.parts.forEach(function(pt, k){
+    var x = 36 + k * 42, isl = islandById(pt.island);
+    out += '<rect x="'+x+'" y="44" width="38" height="70" rx="4" fill="'+(fitted[pt.id] ? isl.palette.ground : "#f6efe0")+'" stroke="'+(fitted[pt.id] ? isl.palette.deep : "#cdbb98")+'" stroke-width="2"'+(fitted[pt.id] ? "" : ' stroke-dasharray="4 3"')+'/>'
+      + '<text x="'+(x+19)+'" y="84" text-anchor="middle" font-size="18" font-weight="700" fill="#3b2f24">'+(k+1)+"</text>";
+  });
+  return out + "</svg>";
+}
+function renderShop(focusSel){
+  var n = fittedCount(), v = shopView, html = '<div class="wrap"><div class="card-head"><h2 id="shopTitle">'+esc(t("shopTitle"))+'</h2><button type="button" class="close" aria-label="'+esc(t("close"))+'">✕</button></div>';
+  html += '<div class="seg" role="group"><button type="button" class="tabbtn" data-tab="outside" aria-pressed="'+(v.tab === "outside")+'">'+esc(t("outside"))+'</button><button type="button" class="tabbtn" data-tab="inside" aria-pressed="'+(v.tab === "inside")+'">'+esc(t("inside"))+"</button></div>";
+  if (v.tab === "inside") {
+    html += insideSvg() + '<p class="note">'+esc(t("insideNote"))+'</p><ol class="rooms">' + DATA.parts.map(function(pt){
+      return '<li class="'+(fitted[pt.id] ? "" : "locked")+'">'+esc(islandById(pt.island).name[lang])+": "+esc(fitted[pt.id] ? pt.room[lang] : t("locked"))+"</li>"; }).join("") + "</ol>";
+  } else {
+    html += shipSvg() + '<div class="prog" aria-hidden="true"><i style="width:'+Math.round(n / 7 * 100)+'%"></i></div><p class="note" style="margin:0">'+esc(t("progress", {n:n}))+"</p>";
+    if (v.puzzle) {
+      var pt = partById(v.puzzle);
+      html += '<div class="puzzle">'+esc(pt.puzzle[lang])+"</div><p class=\"note\">"+esc(t("pick2"))+'</p><div class="talents">'
+        + DATA.islands.map(function(isl){ return '<button type="button" class="talent" data-tal="'+isl.id+'" aria-pressed="'+(v.pick.indexOf(isl.id) >= 0)+'"><b>'+esc(isl.name[lang]+" · "+isl.host.name[lang])+"</b>"+esc(DATA.talents[isl.id][lang])+"</button>"; }).join("")
+        + '</div><div class="acts"><button type="button" class="act trytog"'+(v.pick.length === 2 ? "" : " disabled")+'>'+esc(t("tryTogether"))+'</button><button type="button" class="act light back2">'+esc(t("back2"))+"</button></div>"
+        + (v.msg ? '<p class="log" role="status">'+esc(v.msg)+"</p>" : "");
+    } else {
+      if (v.solvedPart) { var sp = partById(v.solvedPart); html += '<p class="log" role="status">'+esc(t("solved", {p:sp.name[lang]}))+'</p><div class="treasure"><b>'+esc(t("treasure", {n:islandById(sp.island).name[lang]}))+"</b><br>"+esc(sp.treasure[lang])+"</div>"; }
+      else html += '<p class="note">'+esc(t("shopIntro"))+"</p>";
+      html += '<ul class="parts">' + DATA.parts.map(function(pt){
+        var isl = islandById(pt.island);
+        return '<li><span class="dot" style="background:'+isl.palette.ground+';border:2px solid '+isl.palette.deep+'"></span><span class="nm">'+esc(pt.name[lang])+"<small>"+esc(t("fromIsl", {n:isl.name[lang]}))+"</small></span>"
+          + (fitted[pt.id] ? '<span class="done">✓ '+esc(t("installed"))+"</span>" : '<button type="button" class="act solvebtn" data-part="'+pt.id+'">'+esc(t("solve"))+"</button>") + "</li>"; }).join("") + "</ul>";
+      if (n === 7) html += '<div class="acts"><button type="button" class="act sail7">'+esc(t("sail7"))+"</button></div>";
+    }
+  }
+  shop.innerHTML = html + "</div>";
+  var fe = focusSel ? shop.querySelector(focusSel) : null; if (fe) fe.focus({preventScroll:true});
+}
+function openShop(){
+  if (current) closeCard(); stopTune();
+  shopView = {tab:"outside", puzzle:null, pick:[], msg:null, solvedPart:null};
+  shop.hidden = false; renderShop(".close");
+}
+function closeShop(){ shop.hidden = true; shop.innerHTML = ""; }
+function resetShop(){ fitted = {}; saveFitted(); welcomeLayer.textContent = ""; }
+function tryPair(){
+  var v = shopView, pt = partById(v.puzzle), need = [pt.island, pt.partner];
+  var hits = v.pick.filter(function(x){ return need.indexOf(x) >= 0; });
+  if (hits.length === 2) {
+    fitted[pt.id] = true; saveFitted();
+    shopView = {tab:"outside", puzzle:null, pick:[], msg:null, solvedPart:pt.id};
+    renderShop(fittedCount() === 7 ? ".sail7" : ".solvebtn");
+  } else {
+    v.msg = hits.length === 1 ? t("half", {n:islandById(hits[0]).host.name[lang]}) : t("none2", {h:pt.hint[lang]});
+    renderShop(".trytog");
+  }
+}
+shop.addEventListener("click", function(e){
+  if (e.target.closest(".close")) { closeShop(); return; }
+  var tb = e.target.closest(".tabbtn"); if (tb) { shopView.tab = tb.getAttribute("data-tab"); shopView.solvedPart = null; renderShop('.tabbtn[data-tab="'+shopView.tab+'"]'); return; }
+  var sb = e.target.closest(".solvebtn"); if (sb) { shopView.puzzle = sb.getAttribute("data-part"); shopView.pick = []; shopView.msg = null; shopView.solvedPart = null; renderShop(".talent"); return; }
+  var tl = e.target.closest(".talent"); if (tl) {
+    var id = tl.getAttribute("data-tal"), pk = shopView.pick, at2 = pk.indexOf(id);
+    if (at2 >= 0) pk.splice(at2, 1); else { pk.push(id); if (pk.length > 2) pk.shift(); }
+    shopView.msg = null; renderShop('.talent[data-tal="'+id+'"]'); return;
+  }
+  if (e.target.closest(".trytog")) { tryPair(); return; }
+  if (e.target.closest(".back2")) { shopView.puzzle = null; shopView.pick = []; shopView.msg = null; renderShop(".solvebtn"); return; }
+  if (e.target.closest(".sail7")) { closeShop(); startVoyage(); return; }
+});
+function drawWelcome(i){
+  var isl = DATA.islands[i];
+  for (var k = 0; k < 5; k++) {
+    var pt = toW(i, 82, (k - 2) * 15), g2 = el("g", {transform:"translate("+f(pt[0])+" "+f(pt[1])+") scale(.9)"}, welcomeLayer);
+    drawPerson(g2, isl.palette, 1);
+    el("path", {d:"M6 -6 L12 -14", stroke:isl.palette.deep, "stroke-width":"2.4", "stroke-linecap":"round"}, g2);
+  }
+}
+function voyageShow(){
+  var html = head(t("doneTitle"), "#c9a24a") + '<p class="msg"><b>'+esc(t("message"))+'</b></p><p class="msg">'+esc(t("message2"))+'</p><p class="note">'+esc(t("doneText"))+"</p>"
+    + '<div class="acts"><button type="button" class="act" data-voy="restart">'+esc(t("restart"))+'</button><button type="button" class="act light" data-voy="map">'+esc(t("toMap"))+"</button></div>";
+  card.innerHTML = html; card.hidden = false; current = {type:"voyage-end"};
+  var b = card.querySelector('[data-voy="restart"]'); if (b) b.focus({preventScroll:true});
+}
+function voyageArrive(i){
+  if (!voyage || voyage.arrived[i]) return;
+  voyage.arrived[i] = true; voyage.count++; drawWelcome(i);
+  toast(t("welcome", {n:DATA.islands[i].name[lang]}));
+  if (voyage.count === N) { var v2 = voyage; voyage = null; setTimeout(function(){ if (!voyage) { voyShip.classList.add("off"); voyageShow(); } }, v2.skipped ? 0 : 1600); }
+}
+function startVoyage(){
+  if (current) closeCard();
+  welcomeLayer.textContent = ""; voyShip.classList.remove("off");
+  voyage = {a:ang(0) - 0.25, start:ang(0) - 0.25, arrived:{}, count:0, skipped:false};
+  fitAll();
+  card.innerHTML = head(t("sail7"), "#c9a24a") + '<div class="acts"><button type="button" class="act light" data-voy="skip">'+esc(t("skip"))+"</button></div>";
+  card.hidden = false; current = {type:"voyage"};
+  placeVoyShip();
+}
+function placeVoyShip(){
+  var p = polar(G.seaRing, voyage.a), deg = voyage.a * 180 / Math.PI + 90;
+  voyShip.setAttribute("transform", "translate("+f(p[0])+" "+f(p[1])+") rotate("+f(deg)+")");
+  var went = voyage.a - voyage.start;
+  for (var i = 0; i < N && voyage; i++) { var off = ((ang(i) - voyage.start) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); if (went >= off - 1e-9) voyageArrive(i); }
+}
+function voyageTick(dt){
+  if (!voyage) return;
+  voyage.a += reduce.matches ? 0 : dt * 0.00032;
+  if (reduce.matches) { voyage.wait = (voyage.wait || 0) + dt; if (voyage.wait > 2200) { voyage.wait = 0; voyage.a = Math.min(voyage.start + 2 * Math.PI, voyage.a + 2 * Math.PI / N); } }
+  if (voyage) placeVoyShip();
+}
+function skipVoyage(){
+  if (!voyage) return;
+  voyage.skipped = true; for (var i = 0; i < N; i++) { if (voyage) voyageArrive(i); }
+}
+
+/* ---------- legend ---------- */
+var legend = document.getElementById("legend");
+function legendState(){ var sb = legend.querySelector('[data-act="storm"]'); if (sb) sb.setAttribute("aria-pressed", String(!!storm)); }
+function drawLegend(){
+  legend.innerHTML = '<button type="button" class="chip act-chip" data-act="trips">'+esc(t("tripsBtn"))+'</button>'
+    + '<button type="button" class="chip act-chip" data-act="storm" aria-pressed="'+(!!storm)+'">'+esc(t("stormBtn"))+'</button>'
+    + '<button type="button" class="chip act-chip" data-act="shop">'+esc(t("shopBtn"))+'</button>'
+    + DATA.rings.map(function(r){
+    var on = !layers[r.id].classList.contains("off");
+    var style = "border-color:" + r.color + (r.id === "air" ? ";border-top-style:dashed" : "");
+    return '<button type="button" class="chip" aria-pressed="'+on+'" data-ring="'+r.id+'"><i style="'+style+'"></i>'+esc(t("ring_"+r.id))+"</button>";
+  }).join("");
+}
+legend.addEventListener("click", function(e){
+  var b = e.target.closest(".chip"); if (!b) return;
+  hideHint();
+  var act = b.getAttribute("data-act");
+  if (act === "trips") { if (voyage) return; if (storm) endStorm(true); openTrips(); return; }
+  if (act === "storm") { if (voyage) return; if (storm) endStorm(); else startStorm(); return; }
+  if (act === "shop") { if (storm) endStorm(true); openShop(); return; }
+  var id = b.getAttribute("data-ring"); layers[id].classList.toggle("off"); drawLegend();
+});
+
+/* ---------- language ---------- */
+var langBtn = document.getElementById("lang");
+function applyLang(){
+  var de = document.documentElement; de.lang = lang; de.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t("title");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function(n){ n.textContent = t(n.getAttribute("data-t")); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-aria]"), function(n){ n.setAttribute("aria-label", t(n.getAttribute("data-aria"))); });
+  langBtn.textContent = t("langBtn"); langBtn.setAttribute("lang", lang === "ar" ? "en" : "ar");
+  langBtn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التحويل إلى العربية");
+  labelEls.forEach(function(L){ L.el.textContent = L.id ? islandById(L.id).name[lang] : L.host ? islandById(L.host).host.name[lang] : t(L.key); L.el.setAttribute("direction", lang === "ar" ? "rtl" : "ltr"); });
+  Array.prototype.forEach.call(world.querySelectorAll(".island"), function(g){ g.setAttribute("aria-label", t("islandLabel", {n:islandById(g.getAttribute("data-id")).name[lang]})); });
+  world.querySelector(".hub").setAttribute("aria-label", t("hubName"));
+  Array.prototype.forEach.call(world.querySelectorAll(".host-hit"), function(h){ var isl = islandById(h.getAttribute("data-hit").slice(5)); h.setAttribute("aria-label", t("hostLabel", {n:isl.host.name[lang]}) + " · " + isl.name[lang]); });
+  GRAPH.links.forEach(function(l){ linkEls[l.id].hit.setAttribute("aria-label", t("linkLabel", {ring:t("ring_"+l.ring), a:nodeName(l.from), b:nodeName(l.to)})); });
+  drawLegend();
+  if (current) { var c = current; if (c.type === "island") openIsland(c.id, false, true); else if (c.type === "host") openHost(c.id, true); else if (c.type === "hub") openHub(false, true); else if (c.type === "trips") openTrips(true); else if (c.type === "storm") renderStorm(); else if (c.type === "voyage-end") voyageShow(); else if (c.type === "voyage") {} else openLink(c.id, false); }
+  if (!shop.hidden) renderShop();
+}
+langBtn.addEventListener("click", function(){
+  lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("pf-lang", lang); } catch(e) {} applyLang();
+});
+
+/* ---------- boats (motion only when allowed and visible) ---------- */
+var lastT = 0;
+function sail(now){
+  var dt = lastT ? Math.min(100, now - lastT) : 0; lastT = now;
+  if (!reduce.matches && !document.hidden) {
+    boats.forEach(function(b){
+      b.a += dt * 0.00004; var p = polar(G.seaRing, b.a), deg = b.a * 180 / Math.PI + 90;
+      b.g.setAttribute("transform", "translate("+f(p[0])+" "+f(p[1])+") rotate("+f(deg)+") scale(1.4)");
+    });
+    voyageTick(dt);
+    trips.forEach(function(tr){ if (tr.route && tr.cum) { tr.prog = (tr.prog || 0) + dt * 30 / (tr.cum[tr.cum.length - 1] || 1) / 1000; placeToken(tr); } });
+  }
+  if (reduce.matches && voyage) voyageTick(dt);
+  requestAnimationFrame(sail);
+}
+function placeBoatsStill(){ boats.forEach(function(b){ var p = polar(G.seaRing, b.a); b.g.setAttribute("transform", "translate("+f(p[0])+" "+f(p[1])+") rotate("+f(b.a*180/Math.PI+90)+") scale(1.4)"); }); }
+
+/* ---------- start ---------- */
+draw(); measure(); cam.s = fitScale(); apply(); applyLang(); placeBoatsStill();
+trips = DATA.trips.map(function(x){ return {id:x.id, prio:x.prio, from:x.from, to:x.to}; }); recomputeTrips();
+requestAnimationFrame(sail);
+setTimeout(hideHint, 6000);
+window.addEventListener("resize", function(){
+  var wasFit = Math.abs(cam.s - fitScale()) < 1e-6; measure();
+  if (wasFit || !current) { cam.s = fitScale(); cam.x = CX; cam.y = CY; }
+  cam = clampCam(cam); apply();
+});
+window.PeaceFleet = {data:DATA, graph:GRAPH, buildGraph:buildGraph, connectedWithout:connectedWithout, selfCheck:selfCheck,
+  cam:function(){ return {x:cam.x, y:cam.y, s:cam.s}; }, state:function(){ return current; },
+  findRoute:findRoute, trips:function(){ return trips; }, storm:function(){ return storm; }, startStorm:startStorm, fitted:function(){ return fitted; }, voyage:function(){ return voyage; }, skipVoyage:skipVoyage};
+})();
+</script>
+</body>
+</html>
